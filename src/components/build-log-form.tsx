@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { captureException, track } from '@/lib/analytics/client';
+import type { NewsletterFailureReason } from '@/lib/analytics/events';
 import { cn } from '@/utils';
 
 const SUBSCRIBE_PATH = '/api/build-log/subscribe';
@@ -25,7 +26,7 @@ const submitClass = cn(
 	'motion-reduce:transition-none'
 );
 
-function captureSubscribeFailure(reason: string) {
+function captureSubscribeFailure(reason: NewsletterFailureReason) {
 	track('newsletter_subscribe_failed', { reason, source: 'client' });
 }
 
@@ -79,7 +80,9 @@ export default function BuildLogForm() {
 			// Server already records Resend/API failures; avoid duplicate client events.
 			setForm({ status: 'error', message: ERROR_MESSAGE });
 		} catch (error) {
-			captureSubscribeFailure(error instanceof Error ? error.name : 'network_error');
+			captureSubscribeFailure(
+				error instanceof DOMException && error.name === 'AbortError' ? 'timeout' : 'network_error'
+			);
 			captureException(error, { context: 'newsletter_subscribe' });
 			setForm({ status: 'error', message: ERROR_MESSAGE });
 		} finally {
