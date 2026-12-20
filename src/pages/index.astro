@@ -1,6 +1,5 @@
 ---
 import Footer from '@/components/footer.astro';
-import BuildLogForm from '@/components/build-log-form';
 import CopyCommand from '@/components/copy-command';
 import InstallRow from '@/components/sprocket/install-row.astro';
 import SprocketDownload from '@/components/sprocket-download';
@@ -19,8 +18,7 @@ import {
 	marketingCopyCommandSurfaceClass,
 	marketingProductHeadingClass,
 	marketingSectionBodyClass,
-	marketingSectionHeadingClass,
-	marketingTextLinkClass
+	marketingSectionHeadingClass
 } from '@/styles/marketing';
 import { cn } from '@/utils';
 
@@ -211,30 +209,6 @@ const softwareLd = {
 					<p class={cn(marketingSectionBodyClass, 'mt-6')}>
 						Modular robotics hardware for every use case.
 					</p>
-					<a href="/#build-log" class={cn(marketingTextLinkClass, 'mt-8 inline-flex')}>
-						Get notified when Vario ships →
-					</a>
-				</div>
-			</div>
-		</section>
-
-		<!-- Build log -->
-		<section
-			id="build-log"
-			class="border-t border-border/50 bg-surface"
-			data-ph-capture-attribute-section="build_log"
-		>
-			<div
-				class="mx-auto grid max-w-6xl items-start gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-28"
-			>
-				<div>
-					<h2 class={marketingSectionHeadingClass}>Stay in the loop</h2>
-					<p class={cn(marketingSectionBodyClass, 'mt-6')}>
-						Get an email when we ship something new. Unsubscribe anytime.
-					</p>
-				</div>
-				<div>
-					<BuildLogForm client:visible />
 				</div>
 			</div>
 		</section>
