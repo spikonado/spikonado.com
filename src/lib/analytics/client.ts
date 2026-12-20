@@ -29,9 +29,7 @@ function client(): typeof posthog | undefined {
 			defaults: '2026-08-30',
 			strict_script_versioning: true,
 			capture_exceptions: true,
-			capture_performance: { web_vitals: true, network_timing: true },
-			// Links API route events and errors to the browser's person and session replay.
-			tracing_headers: [window.location.hostname]
+			capture_performance: { web_vitals: true, network_timing: true }
 		});
 		posthog.register({ site: 'spikonado_marketing' });
 		trackSectionViews();

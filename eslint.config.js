@@ -39,11 +39,12 @@ export default defineConfig(
 			'no-restricted-imports': [
 				'error',
 				{
-					paths: ['posthog-js', 'posthog-node'].map((name) => ({
-						name,
-						message:
-							'Send analytics through track() or trackServerEvent() from @/lib/analytics so event properties stay typed by AnalyticsEvents.'
-					}))
+					paths: [
+						{
+							name: 'posthog-js',
+							message: 'Use track() from @/lib/analytics/client to keep event properties typed.'
+						}
+					]
 				}
 			]
 		}

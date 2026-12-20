@@ -107,22 +107,9 @@ const jsonLdDocument = {
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLdDocument)} />
 
 		<script>
-			import { initBotId } from 'botid/client/core';
 			import { initAnalytics } from '@/lib/analytics/client';
 
 			initAnalytics();
-
-			const bootBotId = () => {
-				initBotId({
-					protect: [{ path: '/api/build-log/subscribe', method: 'POST' }]
-				});
-			};
-
-			if (typeof requestIdleCallback === 'function') {
-				requestIdleCallback(bootBotId, { timeout: 2000 });
-			} else {
-				setTimeout(bootBotId, 1);
-			}
 		</script>
 	</head>
 	<body>
