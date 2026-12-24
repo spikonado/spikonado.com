@@ -331,11 +331,11 @@ export async function createStorm(
 		}
 		for (const { ribbon, speed } of ribbons) ribbon.rotation.y = -stormTime * speed;
 		renderer.render(scene, camera);
-		if (visible && (playing || moving)) schedule();
+		if (playing || moving) schedule();
 	}
 
 	function schedule() {
-		if (frame) return;
+		if (frame || !visible) return;
 		frame = requestAnimationFrame(draw);
 	}
 
@@ -354,7 +354,7 @@ export async function createStorm(
 	resizing.observe(canvas);
 	const seeing = new IntersectionObserver(([entry]) => {
 		visible = entry.isIntersecting;
-		if (visible) schedule();
+		schedule();
 	});
 	seeing.observe(canvas);
 	const followPointer = (event: PointerEvent) => {

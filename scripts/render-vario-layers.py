@@ -1,8 +1,8 @@
-"""Renders each VarioBot layer to a transparent PNG from one shared camera, so the page can stack them.
+"""Renders each VarioBot layer to a transparent WebP from one shared camera, so the page can stack them.
 
 Usage:
   blender -b --factory-startup --python-exit-code 1 -P scripts/render-vario-layers.py -- \
-    <uncompressed parts.glb from build-storm-parts.py> <board top.png> <out dir>
+    <uncompressed parts.glb from build-storm-parts.py> <board top.png> src/assets/vario
 """
 
 import sys
@@ -74,8 +74,11 @@ for at, size, power in (((-3, 1.5, 6), 3, 420), ((1, -5, 3), 4, 130)):
     light.rotation_euler = (target - Vector(at)).to_track_quat("-Z", "Y").to_euler()
     scene.collection.objects.link(light)
 
+scene.render.image_settings.file_format = "WEBP"
+scene.render.image_settings.color_mode = "RGBA"
+scene.render.image_settings.quality = 85
 for layer, names in LAYERS.items():
     for obj in robot:
         obj.hide_render = not obj.name.removeprefix("robot.").startswith(names)
-    scene.render.filepath = str(out / f"{layer}.png")
+    scene.render.filepath = str(out / f"layer-{layer}.webp")
     bpy.ops.render.render(write_still=True)
