@@ -1,19 +1,5 @@
 const config = {
-	ignorePatterns: [
-		'.agent/**',
-		'.agents/**',
-		'.claude/**',
-		'.codex/**',
-		'.continue/**',
-		'.cursor/**',
-		'.gemini/**',
-		'.opencode/**',
-		'.pi/**',
-		'.roo/**',
-		'.windsurf/**',
-		'.worktrees/**',
-		'tools/oxlint/anti-slop/**'
-	],
+	ignorePatterns: ['tools/oxlint/anti-slop/**'],
 	plugins: ['typescript', 'unicorn', 'oxc', 'react', 'jsx-a11y'],
 	categories: { correctness: 'error' },
 	jsPlugins: [{ name: 'anti-slop', specifier: './tools/oxlint/anti-slop/index.ts' }],
