@@ -45,13 +45,13 @@ const layers = [
 		{
 			layers
 				.toReversed()
-				.map(({ id, image }) => (
+				.map(({ image }) => (
 					<Image
 						src={image}
 						alt=""
 						widths={[600, 1200]}
 						sizes="(min-width: 1024px) 38rem, 90vw"
-						class={`layer layer-${id}`}
+						class="layer"
 					/>
 				))
 		}

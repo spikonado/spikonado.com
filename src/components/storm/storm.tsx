@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import poster from '@/assets/storm/poster.webp';
 import type { Product, Storm } from '@/components/storm/scene';
 import { captureException, track } from '@/lib/analytics/client';
+import { VARIOBOT_GITHUB_URL } from '@/lib/links';
 
 const products: { id: Product; label: string; credit: string; by: string; href: string }[] = [
 	{
@@ -9,7 +10,7 @@ const products: { id: Product; label: string; credit: string; by: string; href: 
 		label: 'Robot',
 		credit: 'VarioBot',
 		by: 'our open source robot',
-		href: 'https://github.com/spikonado/variobot'
+		href: VARIOBOT_GITHUB_URL
 	},
 	{
 		id: 'board',

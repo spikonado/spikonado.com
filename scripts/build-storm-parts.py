@@ -13,7 +13,7 @@ Each node is named <product>.<part>, and its translation is its place in the fin
 """
 
 import sys
-from math import cos, pi, radians, sin
+from math import pi, radians
 from pathlib import Path
 
 import bpy
