@@ -1,3 +1,8 @@
+# Agents
+.claude
+.codex
+.worktrees
+
 # Dependencies
 node_modules/
 

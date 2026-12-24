@@ -7,6 +7,7 @@ export const TWITTER_HANDLE = '@spikonado';
 export const DEFAULT_OG_IMAGE = '/og.png';
 
 export const DEFAULT_TITLE = 'Spikonado | Your imagination is the limit';
+
 export const DEFAULT_DESCRIPTION =
 	'Spikonado helps anyone build apps, robots, devices, and the systems that glue them together.';
 
@@ -29,5 +30,6 @@ export function titleWithBrand(pageTitle: string): string {
 	if (pageTitle.includes(SITE_NAME)) {
 		return pageTitle;
 	}
+
 	return `${pageTitle} | ${SITE_NAME}`;
 }

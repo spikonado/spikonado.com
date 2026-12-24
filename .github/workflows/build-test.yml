@@ -10,35 +10,23 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: devshell {0}
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: cachix/install-nix-action@v32.1.1
-        with:
-          extra_nix_config: |
-            accept-flake-config = true
+      - uses: ./.github/actions/setup-nix-shell
 
-      - uses: cachix/cachix-action@v18
-        with:
-          name: spikonado
-          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+      - run: bun install --frozen-lockfile
 
-      - name: Build and Cache Shell Environment
-        run: |
-          nix develop --profile spikonado.com-shell -c true
-          cachix push spikonado spikonado.com-shell
+      - run: bun run build --mode test
 
-      - name: Install Bun dependencies
-        shell: 'nix develop --profile spikonado.com-shell -c bash -e {0}'
-        run: bun install --frozen-lockfile
-
-      - name: Build
-        shell: 'nix develop --profile spikonado.com-shell -c bash -e {0}'
-        run: bun run build --mode test
-
-      - name: Test
-        shell: 'nix develop --profile spikonado.com-shell -c bash -e {0}'
-        run: bun test
+      - run: bun run test

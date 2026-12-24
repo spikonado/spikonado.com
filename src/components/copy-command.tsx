@@ -36,7 +36,7 @@ export default function CopyCommand({
 			resetTimer.current = setTimeout(() => setCopied(false), 1800);
 		} catch (error) {
 			setCopied(false);
-			captureException(error, { context: 'install_command_copy' });
+			captureException(error, 'install_command_copy');
 		}
 	}
 

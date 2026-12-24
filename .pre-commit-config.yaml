@@ -1,17 +1,3 @@
-# To use:
-#
-#     prek run -a
-#
-# Or:
-#
-#     prek install --prepare-hooks -f  # (runs every time you commit in git)
-#
-# To update this file:
-#
-#     prek autoupdate
-#
-# See https://prek.j178.dev/
-
 repos:
   - repo: builtin
     hooks:
@@ -31,7 +17,7 @@ repos:
     rev: v2.4.3
     hooks:
       - id: codespell
-        exclude: ^bun\.lock$
+        exclude: ^(bun\.lock|tools/oxlint/anti-slop/.*)$
         exclude_types: [svg]
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
@@ -44,19 +30,32 @@ repos:
 
   - repo: local
     hooks:
-      - id: astro-check
-        name: 'astro check'
+      - id: nix-fmt
+        name: nix-fmt
         language: system
-        entry: bun run astro check
+        entry: nix fmt
         pass_filenames: false
 
-      - id: eslint
-        name: eslint
+      - id: commitlint
+        name: commitlint
         language: system
-        entry: bun run eslint
+        entry: commitlint --edit
+        stages: [commit-msg]
 
-      - id: prettier
-        name: prettier
+      - id: oxlint
+        name: oxlint
         language: system
-        entry: bun run prettier --write .
+        entry: bun run lint
+        pass_filenames: false
+
+      - id: astro-check
+        name: astro-check
+        language: system
+        entry: bun run check
+        pass_filenames: false
+
+      - id: bun-fmt
+        name: bun-fmt
+        language: system
+        entry: bun fmt .
         pass_filenames: false

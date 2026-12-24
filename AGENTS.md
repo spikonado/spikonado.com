@@ -7,13 +7,19 @@
 
 ## Available testing commands
 
-- Only run `prek run -a` and other small tests locally.
-- Prek covers formatting and linting.
-- Aside from these, look at the CI on GitHub when you open a PR.
+- `prek run -a` covers formatting, linting, and type checking.
+- `bun run test` runs the unit tests.
+- Leave full builds to CI when it can verify them.
 
 ### Nix environment
 
 It provides all dependencies/tools you may need. Use it through `nix develop -c <command>`.
+
+### Dependencies
+
+- `bunfig.toml` refuses npm versions younger than 7 days. When an install fails to resolve, pick the newest version past that age instead of disabling the check.
+- `tools/bun/update-release.mjs` pins Bun for the Nix shell and Vercel together. Don't edit `packageManager` by hand.
+- `tools/oxlint/anti-slop/` is a vendored Oxlint plugin. Update it with the `install-anti-slop` skill and record changes in its `UPSTREAM.md`.
 
 ## Priorities in order
 
@@ -25,19 +31,21 @@ It provides all dependencies/tools you may need. Use it through `nix develop -c 
 
 All of these are core priorities; try your best to achieve all of them without having to make trade-offs.
 
+Reliability comes from fewer moving parts. Add recovery, retries, validation, or idempotency when the task needs them.
+
 ## Maintaining code
 
 - Don't be afraid to completely refactor existing code to improve on any of the priorities.
+- Parse external data, such as API responses, with a zod schema at the boundary instead of asserting its type.
 - Make changes in all affected layers of the website when needed.
 
-## PR workflow
+### Tests
 
-- Unless requested otherwise, open non-draft PRs against the default branch.
-- After opening a PR, let Greptile review the changes instead of performing code reviews with subagents.
+- Before adding a test, name the product failure it catches and check whether existing coverage already catches it. Extend an existing case when possible.
+- Test the site's behavior, not library guarantees, copied constants, or implementation formulas.
+- Keep tests local and deterministic. Pass fixtures instead of calling real services.
 
-1. Push the changes and open or update a PR. Match past PR title formats and update the branch with the latest default branch.
-2. Wait for GitHub CI and Greptile's review to complete.
-3. Fix relevant issues from inline comments and the PR description above "Important Files Changed". For false positives, outdated findings, or irrelevant issues, explain why in the inline thread or a top-level PR comment.
-4. Commit and push fixes without asking again.
-5. Repeat steps 2-4 until Greptile gives a 5/5 confidence score or no actionable issues remain. Comment `@greptileai review` if a review does not start automatically. If the score stays below 5/5 with no actionable issues, explain why and stop.
-6. Clean up worktrees and branches created for the PR when done.
+## PRs
+
+- PR titles follow Conventional Commits, matching past PRs, and commitlint checks commit messages.
+- CodeRabbit reviews PRs. Fix relevant findings, and reply in the thread when a finding is wrong or outdated.

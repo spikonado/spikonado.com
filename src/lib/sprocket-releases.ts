@@ -1,3 +1,5 @@
+import * as z from 'zod/mini';
+
 export const SPROCKET_NPM_COMMAND = 'npx usesprocket';
 export const SPROCKET_GITHUB_URL = 'https://github.com/spikonado/sprocket';
 export const SPROCKET_RELEASES_LATEST_URL = `${SPROCKET_GITHUB_URL}/releases/latest`;
@@ -66,34 +68,26 @@ const DESKTOP_ASSET_RULES: {
 	}
 ];
 
-interface GitHubReleaseAsset {
-	name?: string;
-	browser_download_url?: string;
-}
+const gitHubReleaseAssetSchema = z.object({ name: z.string(), browser_download_url: z.string() });
 
-interface GitHubRelease {
-	tag_name?: string;
-	name?: string;
-	html_url?: string;
-	assets?: GitHubReleaseAsset[];
-}
+const gitHubReleaseSchema = z.object({
+	tag_name: z.string(),
+	html_url: z.string(),
+	assets: z.array(gitHubReleaseAssetSchema)
+});
 
 export function parseSprocketDesktopAssets(
-	assets: GitHubReleaseAsset[] | undefined
+	assets: z.infer<typeof gitHubReleaseAssetSchema>[]
 ): SprocketDesktopAsset[] {
-	if (!assets?.length) {
-		return [];
-	}
-
 	const parsed: SprocketDesktopAsset[] = [];
 
 	for (const rule of DESKTOP_ASSET_RULES) {
-		const asset = assets.find(
-			(candidate) => typeof candidate.name === 'string' && rule.match.test(candidate.name)
-		);
-		if (!asset?.name || !asset.browser_download_url) {
+		const asset = assets.find((candidate) => rule.match.test(candidate.name));
+
+		if (!asset) {
 			continue;
 		}
+
 		parsed.push({
 			platform: rule.platform,
 			shortLabel: rule.shortLabel,
@@ -136,36 +130,44 @@ export function detectDesktopTarget(
 		/android/i.test(ua) ||
 		/iphone|ipad|ipod/i.test(ua) ||
 		(/mac/i.test(platform) && (nav.maxTouchPoints ?? 0) > 1);
+
 	if (isMobile) {
 		return { platform: null, osFamily: null };
 	}
 
 	const isWindows =
 		uaDataPlatform.includes('windows') || /win/i.test(platform) || /windows/i.test(ua);
+
 	if (isWindows) {
 		return { platform: 'win-x64', osFamily: 'windows' };
 	}
 
 	const isMac =
 		uaDataPlatform.includes('mac') || /mac/i.test(platform) || /macintosh|mac os x/i.test(ua);
+
 	if (isMac) {
 		const isIntel = architecture === 'x86' || architecture === 'x86_64';
 		const isArm = architecture === 'arm' || architecture === 'arm64';
+
 		if (isIntel) {
 			return { platform: 'mac-x64', osFamily: 'mac' };
 		}
+
 		if (isArm) {
 			return { platform: 'mac-arm64', osFamily: 'mac' };
 		}
+
 		// Architecture unknown: show macOS CTA but do not auto-pick a DMG.
 		return { platform: null, osFamily: 'mac' };
 	}
 
 	const isLinux = uaDataPlatform.includes('linux') || /linux/i.test(platform) || /linux/i.test(ua);
+
 	if (isLinux) {
 		// Only auto-pick when the arch is positively known. ARMv7 / unknown must not
 		// fall through to the x86_64 AppImage (unusable), or be treated as ARM64.
 		const isArm64 = architecture === 'arm64' || /\baarch64\b/i.test(ua) || /\barm64\b/i.test(ua);
+
 		if (isArm64) {
 			return { platform: 'linux-arm64', osFamily: 'linux' };
 		}
@@ -176,6 +178,7 @@ export function detectDesktopTarget(
 			/\bamd64\b/i.test(ua) ||
 			/\bx86_64\b/i.test(platform) ||
 			/\bamd64\b/i.test(platform);
+
 		if (isX64) {
 			return { platform: 'linux-x86_64', osFamily: 'linux' };
 		}
@@ -218,18 +221,17 @@ export async function fetchLatestSprocketRelease(
 			return null;
 		}
 
-		const data = (await response.json()) as GitHubRelease;
+		const data = gitHubReleaseSchema.parse(await response.json());
 		const assets = parseSprocketDesktopAssets(data.assets);
-		if (!data.tag_name || assets.length === 0) {
+
+		if (assets.length === 0) {
 			return null;
 		}
 
-		const version = data.tag_name.replace(/^v/, '');
-
 		return {
-			version,
+			version: data.tag_name.replace(/^v/, ''),
 			tagName: data.tag_name,
-			htmlUrl: data.html_url ?? SPROCKET_RELEASES_LATEST_URL,
+			htmlUrl: data.html_url,
 			assets
 		};
 	} catch {
