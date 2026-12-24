@@ -68,7 +68,7 @@ const DESKTOP_ASSET_RULES: {
 	}
 ];
 
-const gitHubReleaseAssetSchema = z.object({ name: z.string(), browser_download_url: z.string() });
+const gitHubReleaseAssetSchema = z.object({ name: z.string(), browser_download_url: z.url() });
 
 const gitHubReleaseSchema = z.object({
 	tag_name: z.string(),
