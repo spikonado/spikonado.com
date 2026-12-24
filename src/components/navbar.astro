@@ -11,7 +11,7 @@ const links = [
 ---
 
 <header class="absolute inset-x-0 top-0 z-20" data-ph-capture-attribute-section="navbar">
-	<div class="wrap flex h-20 items-center justify-between gap-6">
+	<div class="wrap flex h-20 items-center justify-between gap-4">
 		<a href="/" aria-label="Spikonado home">
 			<SpikonadoLockup class="lockup h-9 w-auto" aria-hidden="true" />
 		</a>
@@ -21,7 +21,10 @@ const links = [
 					{label}
 				</a>
 			))}
-			<a href={SPROCKET_DOWNLOAD_URL} class="button button-ink px-5 py-2.5 max-[22rem]:hidden">
+			<a
+				href={SPROCKET_DOWNLOAD_URL}
+				class="button button-ink px-4 py-2.5 sm:px-5 max-[22rem]:hidden"
+			>
 				Get Sprocket
 			</a>
 		</nav>

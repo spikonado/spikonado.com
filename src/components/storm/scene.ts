@@ -161,11 +161,6 @@ export async function createStorm(
 	canvas: HTMLCanvasElement,
 	{ reducedMotion }: { reducedMotion: boolean }
 ): Promise<Storm> {
-	const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-	renderer.toneMapping = NeutralToneMapping;
-	renderer.toneMappingExposure = 1.05;
-	renderer.shadowMap.enabled = true;
-
 	const textures = new TextureLoader();
 
 	const loadTexture = async (url: string) => {
@@ -182,6 +177,11 @@ export async function createStorm(
 		loadTexture(devboardTop.src),
 		loadTexture(simulator.src)
 	]);
+
+	const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+	renderer.toneMapping = NeutralToneMapping;
+	renderer.toneMappingExposure = 1.05;
+	renderer.shadowMap.enabled = true;
 
 	const scene = new Scene();
 	const environment = new PMREMGenerator(renderer);
