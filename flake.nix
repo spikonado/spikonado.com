@@ -13,15 +13,38 @@
     flake-utils.lib.eachDefaultSystem (
       system:
       let
-        pkgs = import nixpkgs { inherit system; };
+        pkgs = import nixpkgs {
+          inherit system;
+          overlays = [ bunOverlay ];
+        };
+        # tools/bun/update-release.mjs pins this Bun and package.json's packageManager together.
+        bunOverlay = final: prev: {
+          bun =
+            let
+              release = builtins.fromJSON (builtins.readFile ./tools/bun/releases.json);
+              platform =
+                {
+                  aarch64-darwin = "darwin-arm64";
+                  aarch64-linux = "linux-arm64";
+                  x86_64-linux = "linux-x64";
+                }
+                .${system};
+            in
+            prev.bun.overrideAttrs {
+              inherit (release) version;
+              src = final.fetchurl { inherit (release.platforms.${platform}) url sha256; };
+              sourceRoot = "package/bin";
+            };
+        };
       in
       {
         formatter = pkgs.nixfmt-tree;
 
         devShells.default = pkgs.mkShell.override { stdenv = pkgs.clangStdenv; } {
-          name = "spikonado.com-shell";
           packages = with pkgs; [
             bun
+            commitlint
+            nodejs_26
             prek
           ];
         };

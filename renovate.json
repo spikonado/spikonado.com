@@ -2,6 +2,7 @@
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": [
 		"config:recommended",
+		"helpers:pinGitHubActionDigests",
 		"schedule:earlyMondays",
 		":dependencyDashboard",
 		":semanticCommitTypeAll(build)"
@@ -10,8 +11,19 @@
 	"prHourlyLimit": 10,
 	"packageRules": [
 		{
+			"description": "Matches bunfig.toml's minimumReleaseAge, which fails installs of younger versions",
+			"matchDatasources": ["npm"],
+			"minimumReleaseAge": "7 days"
+		},
+		{
 			"matchUpdateTypes": ["lockFileMaintenance"],
 			"prPriority": 100
+		},
+		{
+			"description": "tools/bun/update-release.mjs pins Bun for Nix and Vercel in one step",
+			"matchDepNames": ["bun"],
+			"matchDepTypes": ["packageManager"],
+			"enabled": false
 		},
 		{
 			"matchDepTypes": ["action", "devDependencies", "uses-with"],
@@ -29,5 +41,8 @@
 	},
 	"nix": {
 		"enabled": true
+	},
+	"pep723": {
+		"managerFilePatterns": ["/^scripts/.+\\.py$/"]
 	}
 }
