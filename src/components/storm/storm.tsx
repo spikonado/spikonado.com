@@ -106,7 +106,7 @@ export default function StormHero() {
 										}}
 										className="peer sr-only"
 									/>
-									<span className="block rounded-full px-3 py-2 text-[0.9375rem] font-medium text-ink transition-colors peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink sm:px-4">
+									<span className="block rounded-full px-3 py-2 text-[0.9375rem] font-medium text-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink sm:px-4">
 										{label}
 									</span>
 								</label>
