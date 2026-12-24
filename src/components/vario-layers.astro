@@ -42,38 +42,32 @@ const layers = [
 
 <div class="vario grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
 	<div class="stack relative mx-auto w-full max-w-[38rem]" aria-hidden="true">
-		{
-			layers
-				.toReversed()
-				.map(({ image }) => (
-					<Image
-						src={image}
-						alt=""
-						widths={[600, 1200]}
-						sizes="(min-width: 1024px) 38rem, 90vw"
-						class="layer"
-					/>
-				))
-		}
+		{layers.toReversed().map(({ image }) => (
+			<Image
+				src={image}
+				alt=""
+				widths={[600, 1200]}
+				sizes="(min-width: 1024px) 38rem, 90vw"
+				class="layer"
+			/>
+		))}
 	</div>
 
 	<fieldset>
 		<legend class="sr-only">Open VarioBot at a layer</legend>
-		{
-			layers.map(({ id, name, body }) => (
-				<label class="option block cursor-pointer rounded-2xl px-5 py-2.5 transition-colors lg:py-4">
-					<input
-						type="radio"
-						name="vario-layer"
-						value={id}
-						checked={id === 'controller'}
-						class="sr-only"
-					/>
-					<span class="block text-xl font-semibold">{name}</span>
-					<span class="option-body mt-1 block text-pretty text-slate">{body}</span>
-				</label>
-			))
-		}
+		{layers.map(({ id, name, body }) => (
+			<label class="option block cursor-pointer rounded-2xl px-5 py-2.5 transition-colors lg:py-4">
+				<input
+					type="radio"
+					name="vario-layer"
+					value={id}
+					checked={id === 'controller'}
+					class="sr-only"
+				/>
+				<span class="block text-xl font-semibold">{name}</span>
+				<span class="option-body mt-1 block text-pretty text-slate">{body}</span>
+			</label>
+		))}
 	</fieldset>
 </div>
 

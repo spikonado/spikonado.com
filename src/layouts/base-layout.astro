@@ -21,8 +21,8 @@ interface Props {
 	description?: string;
 	/** Path or absolute URL for social preview image. */
 	image?: string;
-	/** Optional JSON-LD objects merged after the default Organization graph. */
-	jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+	/** JSON-LD nodes merged after the default Organization graph. */
+	jsonLd?: { '@type': string }[];
 	noindex?: boolean;
 }
 
@@ -30,7 +30,7 @@ const {
 	title = DEFAULT_TITLE,
 	description = DEFAULT_DESCRIPTION,
 	image = DEFAULT_OG_IMAGE,
-	jsonLd,
+	jsonLd = [],
 	noindex = false
 } = Astro.props;
 
@@ -59,10 +59,9 @@ const websiteLd = {
 	inLanguage: 'en'
 };
 
-const extraLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const jsonLdDocument = {
 	'@context': 'https://schema.org',
-	'@graph': [organizationLd, websiteLd, ...extraLd]
+	'@graph': [organizationLd, websiteLd, ...jsonLd]
 };
 ---
 
@@ -105,7 +104,6 @@ const jsonLdDocument = {
 		<meta name="twitter:image:alt" content={title} />
 
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLdDocument)} />
-
 		<script>
 			import { initAnalytics } from '@/lib/analytics/client';
 

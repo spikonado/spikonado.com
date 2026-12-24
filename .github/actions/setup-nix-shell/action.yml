@@ -1,0 +1,20 @@
+name: Setup Nix shell
+description: >-
+  Installs Nix, realises the dev shell profile, and puts a `devshell` command on
+  PATH, so later steps can set `shell: devshell {0}` to run inside it.
+
+runs:
+  using: composite
+  steps:
+    - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
+
+    - name: Build shell environment
+      shell: bash
+      # The profile lives outside the checkout so it never shows up in git status.
+      run: |
+        profile="$RUNNER_TEMP/spikonado-shell"
+        nix develop --profile "$profile" -c true
+        mkdir -p "$RUNNER_TEMP/bin"
+        printf '#!/bin/sh\nexec nix develop "%s" -c bash -e "$@"\n' "$profile" >"$RUNNER_TEMP/bin/devshell"
+        chmod +x "$RUNNER_TEMP/bin/devshell"
+        echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"

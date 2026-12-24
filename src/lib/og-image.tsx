@@ -16,6 +16,7 @@ export async function renderOgImagePng(): Promise<Buffer> {
 		read('src/assets/spikonado-lockup.svg'),
 		sharp(join(process.cwd(), 'src/assets/storm/poster.webp')).png().toBuffer()
 	]);
+
 	const whiteLogo = lockup
 		.toString()
 		.replace('currentColor', INK)

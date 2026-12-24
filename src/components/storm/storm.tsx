@@ -48,13 +48,14 @@ export default function StormHero() {
 			.then((created) => {
 				if (cancelled) return created.dispose();
 				storm.current = created;
+
 				if (reducedMotion) setPlaying(false);
 				setStatus('ready');
 			})
-			.catch((error: unknown) => {
+			.catch((cause: unknown) => {
 				if (cancelled) return;
 				setStatus('failed');
-				captureException(error, { context: 'storm_scene' });
+				captureException(cause, 'storm_scene');
 			});
 
 		return () => {
@@ -73,10 +74,12 @@ export default function StormHero() {
 
 	useEffect(() => {
 		if (status !== 'ready' || !playing || picked) return;
+
 		const timer = setTimeout(() => {
 			const next = products.findIndex(({ id }) => id === product) + 1;
 			setProduct(products[next % products.length].id);
 		}, NEXT_PRODUCT_MS);
+
 		return () => clearTimeout(timer);
 	}, [status, playing, picked, product]);
 

@@ -45,20 +45,22 @@ const softwareLd = {
 };
 ---
 
-<BaseLayout jsonLd={softwareLd}>
+<BaseLayout jsonLd={[softwareLd]}>
 	<main id="main">
 		<section class="hero" data-ph-capture-attribute-section="hero">
 			<div class="hero-copy wrap">
 				<h1>Build more tech, faster.</h1>
-				<p
-					class="mt-6 max-w-[27rem] text-lg leading-relaxed text-pretty md:text-xl md:leading-relaxed"
-				>
+				<p class="mt-6 max-w-[27rem] text-lg leading-relaxed text-pretty md:text-xl md:leading-relaxed">
 					Spikonado makes tools that let anyone turn an idea into a working robot, circuit board or
 					app, then change it and build it again.
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
-					<a href={SPROCKET_DOWNLOAD_URL} class="button button-ink">Get Sprocket</a>
-					<a href="#projects" class="button button-white">See what people built</a>
+					<a href={SPROCKET_DOWNLOAD_URL} class="button button-ink">
+						Get Sprocket
+					</a>
+					<a href="#projects" class="button button-white">
+						See what people built
+					</a>
 				</div>
 			</div>
 			<StormHero client:load />
@@ -75,8 +77,12 @@ const softwareLd = {
 							it changes the design.
 						</p>
 						<p class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-lg font-medium text-link">
-							<a href={SPROCKET_DEMO_URL} class="link">Try the live demo</a>
-							<a href={SPROCKET_SITE_URL} class="link">Visit usesprocket.dev</a>
+							<a href={SPROCKET_DEMO_URL} class="link">
+								Try the live demo
+							</a>
+							<a href={SPROCKET_SITE_URL} class="link">
+								Visit usesprocket.dev
+							</a>
 						</p>
 					</div>
 				</div>
@@ -90,14 +96,12 @@ const softwareLd = {
 					/>
 				</div>
 				<dl class="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-					{
-						abilities.map(({ name, body }) => (
-							<div>
-								<dt class="text-lg font-semibold">{name}</dt>
-								<dd class="mt-2 text-pretty text-slate">{body}</dd>
-							</div>
-						))
-					}
+					{abilities.map(({ name, body }) => (
+						<div>
+							<dt class="text-lg font-semibold">{name}</dt>
+							<dd class="mt-2 text-pretty text-slate">{body}</dd>
+						</div>
+					))}
 				</dl>
 			</div>
 		</section>
@@ -118,7 +122,9 @@ const softwareLd = {
 					<p class="lede">
 						Swap the wheels or the sensors and keep everything else. The first robot, VarioBot, is
 						open source and still in early development.{' '}
-						<a href={VARIOBOT_GITHUB_URL} class="font-medium text-link link">Follow it on GitHub</a>
+						<a href={VARIOBOT_GITHUB_URL} class="font-medium text-link link">
+							Follow it on GitHub
+						</a>
 					</p>
 				</div>
 				<div class="mt-10">
@@ -139,9 +145,10 @@ const softwareLd = {
 						<p class="mt-5 lede">
 							The Universal Robot Controller drives four motors with encoders, bus servos, a lidar
 							and CAN FD hardware on up to 36 V, and it works with ROS 2. You can{' '}
-							<a href={CONTROLLER_GITHUB_URL} class="font-medium text-link link"
-								>get the board files</a
-							> and make your own.
+							<a href={CONTROLLER_GITHUB_URL} class="font-medium text-link link">
+								get the board files
+							</a>{' '}
+							and make your own.
 						</p>
 					</figcaption>
 				</figure>
@@ -152,8 +159,12 @@ const softwareLd = {
 			<div class="wrap">
 				<h2 class="mx-auto max-w-[16ch]">What will you build first?</h2>
 				<div class="mt-10 flex flex-wrap justify-center gap-3">
-					<a href={SPROCKET_DOWNLOAD_URL} class="button button-ink">Get Sprocket</a>
-					<a href={SPROCKET_DEMO_URL} class="button button-white">Try the live demo</a>
+					<a href={SPROCKET_DOWNLOAD_URL} class="button button-ink">
+						Get Sprocket
+					</a>
+					<a href={SPROCKET_DEMO_URL} class="button button-white">
+						Try the live demo
+					</a>
 				</div>
 			</div>
 		</section>

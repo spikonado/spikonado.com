@@ -4,5 +4,8 @@ flake*
 # Package Managers
 bun.lock
 
+# Vendored Oxlint plugin
+tools/oxlint/anti-slop/
+
 # Miscellaneous
 /public/

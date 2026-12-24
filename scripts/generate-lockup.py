@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["certifi==2026.10.23", "fonttools==4.63.0", "uharfbuzz==0.56.2"]
+# dependencies = ["certifi==2026.11.20", "fonttools==4.69.1", "uharfbuzz==0.57.0"]
 # ///
 """Writes a logo lockup SVG: the logo followed by a name set in Geist Serif as outlined paths.
 

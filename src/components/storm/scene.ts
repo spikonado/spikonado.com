@@ -74,6 +74,7 @@ const funnelSpeed = (height: number) => 1 - 0.55 * height;
 function seededRandom(seed: number) {
 	return () => {
 		seed = (seed * 16807) % 2147483647;
+
 		return seed / 2147483647;
 	};
 }
@@ -82,6 +83,7 @@ function texturedBox(size: [number, number, number], face: number, map: Texture,
 	const plain = new MeshStandardMaterial({ color: sides, roughness: 0.6 });
 	const materials = Array.from({ length: 6 }, () => plain);
 	materials[face] = new MeshStandardMaterial({ map, roughness: 0.55 });
+
 	return new Mesh(new BoxGeometry(...size), materials);
 }
 
@@ -95,10 +97,12 @@ const FRONT = 4;
 function appPanels(screenshot: Texture): { object: Mesh; home: Vector3 }[] {
 	const size = 2.5;
 	const pixels = 720;
+
 	const crop = (left: number, top: number, right: number, bottom: number, z: number) => {
 		const map = screenshot.clone();
 		map.repeat.set((right - left) / pixels, (bottom - top) / pixels);
 		map.offset.set(left / pixels, 1 - bottom / pixels);
+
 		return {
 			object: texturedBox(
 				[((right - left) / pixels) * size, ((bottom - top) / pixels) * size, 0.05],
@@ -113,10 +117,12 @@ function appPanels(screenshot: Texture): { object: Mesh; home: Vector3 }[] {
 			)
 		};
 	};
+
 	const backing = new Mesh(
 		new BoxGeometry(size + 0.14, size + 0.14, 0.07),
 		new MeshStandardMaterial({ color: '#0e1416', roughness: 0.5 })
 	);
+
 	return [
 		{ object: backing, home: new Vector3() },
 		crop(0, 0, 317, 720, 0.1),
@@ -131,6 +137,7 @@ function windRibbon(height: number, start: number, sweep: number, width: number)
 	const steps = 48;
 	const positions: number[] = [];
 	const indices: number[] = [];
+
 	for (let i = 0; i <= steps; i++) {
 		const along = i / steps;
 		const angle = start + sweep * along;
@@ -139,11 +146,14 @@ function windRibbon(height: number, start: number, sweep: number, width: number)
 		const r = funnelRadius(h) + 0.12;
 		const [x, z] = [Math.cos(angle) * r, Math.sin(angle) * r];
 		positions.push(x, funnelY(h) - half, z, x, funnelY(h) + half, z);
+
 		if (i < steps) indices.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
 	}
+
 	const geometry = new BufferGeometry();
 	geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
 	geometry.setIndex(indices);
+
 	return geometry;
 }
 
@@ -157,12 +167,15 @@ export async function createStorm(
 	renderer.shadowMap.enabled = true;
 
 	const textures = new TextureLoader();
+
 	const loadTexture = async (url: string) => {
 		const texture = await textures.loadAsync(url);
 		texture.colorSpace = SRGBColorSpace;
 		texture.anisotropy = 8;
+
 		return texture;
 	};
+
 	const [model, controllerMap, devboardMap, simulatorMap] = await Promise.all([
 		new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(partsUrl),
 		loadTexture(controllerTop.src),
@@ -189,12 +202,14 @@ export async function createStorm(
 		new PlaneGeometry(14, 14),
 		new ShadowMaterial({ color: new Color('#17466b'), opacity: 0.24 })
 	);
+
 	ground.rotation.x = -Math.PI / 2;
 	ground.receiveShadow = true;
 	scene.add(ground);
 
 	const random = seededRandom(11);
 	const parts: Part[] = [];
+
 	const addPart = (object: Object3D, product: Product, home: Vector3) => {
 		const extent = new Box3().setFromObject(object).getSize(new Vector3());
 		const size = 0.4 + random() * 0.3;
@@ -217,6 +232,7 @@ export async function createStorm(
 	};
 
 	const partMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.48 });
+
 	const shellMaterial = new MeshStandardMaterial({
 		vertexColors: true,
 		roughness: 0.3,
@@ -224,8 +240,8 @@ export async function createStorm(
 		opacity: 0.3,
 		depthWrite: false
 	});
-	for (const node of [...model.scene.children]) {
-		if (!(node instanceof Mesh)) continue;
+
+	for (const node of model.scene.children.filter((child) => child instanceof Mesh)) {
 		// GLTFLoader strips the dot from node names, so "robot.urc" arrives as "roboturc".
 		const product: Product = node.name.startsWith('robot') ? 'robot' : 'board';
 		node.material = SHELLS.has(node.name) ? shellMaterial : partMaterial;
@@ -234,28 +250,36 @@ export async function createStorm(
 		const home = node.position.clone();
 		node.position.set(0, 0, 0);
 		holder.add(node);
+
 		if (node.name === 'roboturc') {
 			const substrate = texturedBox([1.1, 0.016, 0.9], TOP, controllerMap, '#b3201a');
 			substrate.position.set(-0.15, 0.488, 0).sub(home);
 			holder.add(substrate);
 		}
+
 		addPart(holder, product, home);
 	}
+
 	addPart(
 		texturedBox([0.728, 0.04, 2.041], TOP, devboardMap, '#2f6b4a'),
 		'board',
 		new Vector3(0, 0.02, 0)
 	);
+
 	for (const { object, home } of appPanels(simulatorMap)) addPart(object, 'app', home);
 
 	const wind = new MeshBasicMaterial({ color: '#ffffff', side: DoubleSide, toneMapped: false });
+
 	const ribbons = Array.from({ length: 13 }, (_, i) => {
 		const height = i / 13;
+
 		const ribbon = new Mesh(
 			windRibbon(height, random() * 6.3, 1.5 + random() * 1.6, 0.035 + 0.06 * height),
 			wind
 		);
+
 		scene.add(ribbon);
+
 		return { ribbon, speed: funnelSpeed(height) * 1.7 };
 	});
 
@@ -265,6 +289,7 @@ export async function createStorm(
 		1,
 		40
 	);
+
 	const target = new Vector3(0, 1.85, 0);
 	camera.position.set(0, target.y + CAMERA_DISTANCE * 0.27, CAMERA_DISTANCE * 0.963);
 	camera.lookAt(target);
@@ -315,22 +340,29 @@ export async function createStorm(
 		frame = 0;
 		const elapsed = Math.min(now - lastFrame, 50) / 1000;
 		lastFrame = now;
+
 		if (playing) {
 			stormTime += elapsed;
 			lean += (pointer * 0.35 - lean) * Math.min(1, elapsed * 4);
 		}
+
 		let moving = false;
+
 		for (const part of parts) {
 			if (part.move) {
 				const progress = MathUtils.clamp((now - part.move.start) / MOVE_MS, 0, 1);
 				part.landed = MathUtils.lerp(part.move.from, part.move.to, progress);
+
 				if (progress === 1) part.move = undefined;
 				else moving = true;
 			}
+
 			place(part);
 		}
+
 		for (const { ribbon, speed } of ribbons) ribbon.rotation.y = -stormTime * speed;
 		renderer.render(scene, camera);
+
 		if (playing || moving) schedule();
 	}
 
@@ -341,6 +373,7 @@ export async function createStorm(
 
 	function resize() {
 		const { clientWidth: width, clientHeight: height } = canvas;
+
 		if (!width || !height) return;
 		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 		renderer.setSize(width, height, false);
@@ -352,14 +385,18 @@ export async function createStorm(
 
 	const resizing = new ResizeObserver(resize);
 	resizing.observe(canvas);
+
 	const seeing = new IntersectionObserver(([entry]) => {
 		visible = entry.isIntersecting;
 		schedule();
 	});
+
 	seeing.observe(canvas);
+
 	const followPointer = (event: PointerEvent) => {
 		pointer = (event.clientX / window.innerWidth) * 2 - 1;
 	};
+
 	window.addEventListener('pointermove', followPointer, { passive: true });
 
 	return {
@@ -367,9 +404,11 @@ export async function createStorm(
 			if (product === current) return;
 			const now = performance.now();
 			const leaving = parts.filter((part) => part.product === current);
+
 			const arriving = parts
 				.filter((part) => part.product === product)
 				.sort((a, b) => a.home.y - b.home.y || a.home.z - b.home.z);
+
 			for (const [group, to, delay, stagger] of [
 				[leaving.reverse(), 0, 0, LIFT_STAGGER_MS],
 				[arriving, 1, current ? LAND_DELAY_MS : 0, LAND_STAGGER_MS]
@@ -379,6 +418,7 @@ export async function createStorm(
 					else part.move = { from: part.landed, to, start: now + delay + index * stagger };
 				});
 			}
+
 			current = product;
 			schedule();
 		},

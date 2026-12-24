@@ -16,16 +16,14 @@ const links = [
 			<SpikonadoLockup class="lockup h-9 w-auto" aria-hidden="true" />
 		</a>
 		<nav aria-label="Primary" class="flex items-center gap-7 text-base font-medium">
-			{
-				links.map(({ label, href }) => (
-					<a {href} class="hidden link decoration-transparent md:block">
-						{label}
-					</a>
-				))
-			}
-			<a href={SPROCKET_DOWNLOAD_URL} class="button button-ink px-5 py-2.5 max-[22rem]:hidden"
-				>Get Sprocket</a
-			>
+			{links.map(({ label, href }) => (
+				<a {href} class="hidden link decoration-transparent md:block">
+					{label}
+				</a>
+			))}
+			<a href={SPROCKET_DOWNLOAD_URL} class="button button-ink px-5 py-2.5 max-[22rem]:hidden">
+				Get Sprocket
+			</a>
 		</nav>
 	</div>
 </header>
