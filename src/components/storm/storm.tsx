@@ -103,8 +103,8 @@ export default function StormHero() {
 										name="storm-product"
 										value={id}
 										checked={product === id}
+										onClick={() => setPicked(true)}
 										onChange={(event) => {
-											setPicked(true);
 											setProduct(id);
 											track('storm_product_picked', { product: id }, event.currentTarget);
 										}}

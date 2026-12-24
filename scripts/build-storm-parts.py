@@ -140,7 +140,7 @@ def export(path, normals):
 
 
 def gltf_transform(*args):
-    subprocess.run(["bunx", "@gltf-transform/cli", *map(str, args)], check=True)
+    subprocess.run(["bunx", "@gltf-transform/cli@4.5.1", *map(str, args)], check=True)
 
 
 with tempfile.TemporaryDirectory() as folder:
