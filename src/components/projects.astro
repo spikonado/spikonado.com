@@ -1,12 +1,11 @@
 ---
 import { Image } from 'astro:assets';
 import dynamixel from '@/assets/projects/dynamixel.webp';
-import simulator from '@/assets/projects/rcj.webp';
 import soccer from '@/assets/projects/soccer.webp';
 import uecg from '@/assets/projects/uecg.webp';
 import watch from '@/assets/projects/watch-studio.webp';
-
-const daksh = { by: '@kermitsgonnakermicide', byHref: 'https://github.com/kermitsgonnakermicide' };
+import sprocket from '@/assets/storm/sprocket-dark.webp';
+import { SPROCKET_GITHUB_URL } from '@/lib/links';
 
 const projects = [
 	{
@@ -32,62 +31,67 @@ const projects = [
 		image: soccer
 	},
 	{
-		name: 'RCJ Line Studio',
-		body: 'A simulator for line-following robots.',
-		image: simulator,
-		...daksh
+		name: 'Sprocket',
+		body: 'We build the Sprocket app with Sprocket.',
+		by: '@spikonado',
+		byHref: SPROCKET_GITHUB_URL,
+		image: sprocket
 	},
 	{
 		name: 'DYNAMIXEL driver',
 		body: 'A board that runs the servos in a robot.',
-		image: dynamixel,
-		...daksh
+		by: '@kermitsgonnakermicide',
+		byHref: 'https://github.com/kermitsgonnakermicide',
+		image: dynamixel
 	}
 ];
 ---
 
 <ul class="grid gap-x-4 gap-y-6 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
-	{projects.map(({ name, body, by, byHref, image, contain }, index) => (
-		<li
-			class:list={[
-				'flex',
-				index === 0
-					? 'flex-col sm:col-span-2 lg:row-span-2'
-					: 'items-center gap-4 sm:flex-col sm:items-stretch sm:gap-0'
-			]}
-		>
-			<div
+	{projects.map(({ name, body, by, byHref, image, contain }, index) => {
+		const featured = index === 0;
+		return (
+			<li
 				class:list={[
-					'relative overflow-hidden rounded-2xl bg-haze',
-					index === 0
-						? 'aspect-square lg:aspect-auto lg:flex-1'
-						: 'aspect-square w-2/5 shrink-0 sm:w-auto'
+					'flex',
+					featured
+						? 'flex-col sm:col-span-2 lg:row-span-2'
+						: 'items-center gap-4 sm:flex-col sm:items-stretch sm:gap-0'
 				]}
 			>
-				<Image
-					src={image}
-					alt=""
-					widths={index === 0 ? [640, 1000, 1400] : [320, 640]}
-					sizes={
-						index === 0
-							? '(min-width: 1024px) 40rem, 100vw'
-							: '(min-width: 1024px) 19rem, (min-width: 640px) 50vw, 40vw'
-					}
+				<div
 					class:list={[
-						'absolute inset-0 size-full',
-						contain ? 'object-contain p-5' : 'object-cover'
+						'relative overflow-hidden rounded-2xl bg-haze',
+						featured
+							? 'aspect-square lg:aspect-auto lg:flex-1'
+							: 'aspect-square w-2/5 shrink-0 sm:w-auto'
 					]}
-				/>
-			</div>
-			<div class="min-w-0">
-				<h3 class:list={['text-lg font-semibold sm:mt-4', index === 0 && 'mt-4']}>{name}</h3>
-				<p class="mt-1 text-pretty text-slate">
-					{body} By{' '}
-					<a href={byHref} class="break-words text-ink link">
-						{by}
-					</a>
-				</p>
-			</div>
-		</li>
-	))}
+				>
+					<Image
+						src={image}
+						alt=""
+						widths={featured ? [640, 1000, 1400] : [320, 640]}
+						sizes={
+							featured
+								? '(min-width: 1024px) 40rem, 100vw'
+								: '(min-width: 1024px) 19rem, (min-width: 640px) 50vw, 40vw'
+						}
+						class:list={[
+							'absolute inset-0 size-full',
+							contain ? 'object-contain p-5' : 'object-cover'
+						]}
+					/>
+				</div>
+				<div class="min-w-0">
+					<h3 class:list={['text-lg font-semibold sm:mt-4', featured && 'mt-4']}>{name}</h3>
+					<p class="mt-1 text-pretty text-slate">
+						{body} By{' '}
+						<a href={byHref} class="break-words text-ink link">
+							{by}
+						</a>
+					</p>
+				</div>
+			</li>
+		);
+	})}
 </ul>

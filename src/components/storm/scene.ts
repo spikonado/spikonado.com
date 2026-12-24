@@ -29,10 +29,10 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import simulator from '@/assets/projects/rcj.webp';
 import controllerTop from '@/assets/storm/controller-top.webp';
 import devboardTop from '@/assets/storm/devboard-top.webp';
 import partsUrl from '@/assets/storm/parts.glb?url';
+import sprocketApp from '@/assets/storm/sprocket-dark.webp';
 
 export type Product = 'robot' | 'board' | 'app';
 
@@ -53,7 +53,7 @@ interface Part {
 }
 
 const POSES: Record<Product, { scale: number; y: number; tilt: Euler; yaw: number }> = {
-	robot: { scale: 1, y: 0.2, tilt: new Euler(), yaw: 0.55 },
+	robot: { scale: 0.82, y: 0.2, tilt: new Euler(), yaw: 0.55 },
 	board: { scale: 1.06, y: 1.08, tilt: new Euler(1.02, 0, -0.42, 'ZXY'), yaw: -0.2 },
 	app: { scale: 0.76, y: 1.05, tilt: new Euler(), yaw: -0.42 }
 };
@@ -65,6 +65,11 @@ const LAND_DELAY_MS = 380;
 const WIDE_SCREEN = 1024;
 const VIEW_HEIGHT = 6;
 const CAMERA_DISTANCE = 13;
+
+/** Holds VarioBot's layers apart so the parts inside its opaque walls stay visible. */
+const LAYER_GAP = 0.24;
+const TOP = 2;
+const FRONT = 4;
 
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const funnelRadius = (height: number) => 0.6 + 1.75 * height ** 1.3;
@@ -87,49 +92,45 @@ function texturedBox(size: [number, number, number], face: number, map: Texture,
 	return new Mesh(new BoxGeometry(...size), materials);
 }
 
-/** VarioBot's outer walls are see-through so its wheels, board and battery stay visible. */
-const SHELLS = new Set(['robotmobility', 'robotcontroller', 'robotpower']);
-
-const TOP = 2;
-const FRONT = 4;
-
-/** The RCJ Line Studio screenshot, cut into the panels its interface is made of. */
+/** The Sprocket screenshot, cut into the panels its interface is made of. */
 function appPanels(screenshot: Texture): { object: Mesh; home: Vector3 }[] {
-	const size = 2.5;
-	const pixels = 720;
+	const scale = 3.6 / sprocketApp.width;
+	const { width, height } = sprocketApp;
 
 	const crop = (left: number, top: number, right: number, bottom: number, z: number) => {
 		const map = screenshot.clone();
-		map.repeat.set((right - left) / pixels, (bottom - top) / pixels);
-		map.offset.set(left / pixels, 1 - bottom / pixels);
+		map.repeat.set((right - left) / width, (bottom - top) / height);
+		map.offset.set(left / width, 1 - bottom / height);
 
 		return {
 			object: texturedBox(
-				[((right - left) / pixels) * size, ((bottom - top) / pixels) * size, 0.05],
+				[(right - left) * scale, (bottom - top) * scale, 0.05],
 				FRONT,
 				map,
-				'#f4f7f9'
+				'#1d2a35'
 			),
 			home: new Vector3(
-				((left + right) / 2 / pixels - 0.5) * size,
-				(0.5 - (top + bottom) / 2 / pixels) * size,
+				((left + right - width) / 2) * scale,
+				((height - top - bottom) / 2) * scale,
 				z
 			)
 		};
 	};
 
 	const backing = new Mesh(
-		new BoxGeometry(size + 0.14, size + 0.14, 0.07),
-		new MeshStandardMaterial({ color: '#0e1416', roughness: 0.5 })
+		new BoxGeometry(width * scale + 0.1, height * scale + 0.1, 0.07),
+		new MeshStandardMaterial({ color: '#0a1118', roughness: 0.5 })
 	);
 
 	return [
 		{ object: backing, home: new Vector3() },
-		crop(0, 0, 317, 720, 0.1),
-		crop(330, 40, 700, 160, 0.14),
-		crop(340, 225, 696, 498, 0.26),
-		crop(340, 520, 696, 590, 0.18),
-		crop(340, 600, 696, 668, 0.18)
+		crop(0, 0, 360, height, 0.08),
+		crop(361, 0, 1241, height, 0.06),
+		crop(1242, 0, width, 629, 0.12),
+		crop(1242, 630, width, height, 0.12),
+		crop(14, 191, 345, 301, 0.17),
+		crop(384, 66, 1219, 508, 0.2),
+		crop(395, 1104, 1208, 1310, 0.17)
 	];
 }
 
@@ -176,11 +177,11 @@ export async function createStorm(
 		return texture;
 	};
 
-	const [model, controllerMap, devboardMap, simulatorMap] = await Promise.all([
+	const [model, controllerMap, devboardMap, appMap] = await Promise.all([
 		new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(partsUrl),
 		loadTexture(controllerTop.src),
 		loadTexture(devboardTop.src),
-		loadTexture(simulator.src)
+		loadTexture(sprocketApp.src)
 	]).catch((cause: unknown) => {
 		renderer.dispose();
 		throw cause;
@@ -234,33 +235,22 @@ export async function createStorm(
 		scene.add(object);
 	};
 
-	const partMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.48 });
-
-	const shellMaterial = new MeshStandardMaterial({
-		vertexColors: true,
-		roughness: 0.3,
-		transparent: true,
-		opacity: 0.3,
-		depthWrite: false
-	});
-
-	for (const node of model.scene.children.filter((child) => child instanceof Mesh)) {
-		// GLTFLoader strips the dot from node names, so "robot.urc" arrives as "roboturc".
-		const product: Product = node.name.startsWith('robot') ? 'robot' : 'board';
-		node.material = SHELLS.has(node.name) ? shellMaterial : partMaterial;
+	for (const node of model.scene.children.slice()) {
+		const [product, layer] = node.name.split('_');
 		// Meshopt quantization leaves its dequantizing scale on the node, so wrap it.
 		const holder = new Group();
 		const home = node.position.clone();
 		node.position.set(0, 0, 0);
 		holder.add(node);
 
-		if (node.name === 'roboturc') {
+		if (node.name === 'robot_1_urc') {
 			const substrate = texturedBox([1.1, 0.016, 0.9], TOP, controllerMap, '#b3201a');
 			substrate.position.set(-0.15, 0.488, 0).sub(home);
 			holder.add(substrate);
 		}
 
-		addPart(holder, product, home);
+		if (product === 'robot') home.y += Number(layer) * LAYER_GAP;
+		addPart(holder, product === 'robot' ? 'robot' : 'board', home);
 	}
 
 	addPart(
@@ -269,7 +259,7 @@ export async function createStorm(
 		new Vector3(0, 0.02, 0)
 	);
 
-	for (const { object, home } of appPanels(simulatorMap)) addPart(object, 'app', home);
+	for (const { object, home } of appPanels(appMap)) addPart(object, 'app', home);
 
 	const wind = new MeshBasicMaterial({ color: '#ffffff', side: DoubleSide, toneMapped: false });
 

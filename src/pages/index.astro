@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import sprocketApp from '@/assets/sprocket-app.webp';
-import controllerPhoto from '@/assets/vario/controller.webp';
+import controller from '@/assets/vario/controller.webp';
 import Footer from '@/components/footer.astro';
 import Projects from '@/components/projects.astro';
 import StormHero from '@/components/storm/storm';
@@ -89,7 +89,7 @@ const softwareLd = {
 				<div class="mt-14 overflow-hidden rounded-3xl bg-sky px-4 pt-4 md:mt-16 md:px-16 md:pt-16">
 					<Image
 						src={sprocketApp}
-						alt="Sprocket showing the studio render it made of the Meridian One watch, with other agents working on a dev board in the sidebar"
+						alt="Sprocket explaining its changes to a robot arm beside a 3D model of it, with the Meridian circuit board open in 3D and 2D"
 						widths={[800, 1400, 2000]}
 						sizes="(min-width: 1280px) 72rem, 95vw"
 						class="w-full rounded-t-xl"
@@ -118,31 +118,36 @@ const softwareLd = {
 		<section id="vario" class="bg-haze py-24 md:py-32" data-ph-capture-attribute-section="vario">
 			<div class="wrap">
 				<div class="grid items-end gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
-					<h2>Vario is a robot you rebuild one layer at a time</h2>
+					<h2>Vario is robotics hardware you can take apart</h2>
 					<p class="lede">
-						Swap the wheels or the sensors and keep everything else. The first robot, VarioBot, is
-						open source and still in early development.{' '}
-						<a href={VARIOBOT_GITHUB_URL} class="font-medium text-link link">
-							Follow it on GitHub
-						</a>
+						It's our ecosystem of modular parts for building robots, so you can change one piece and
+						keep the rest. The first two products are a robot and the board that runs it. Both are
+						open source.
 					</p>
 				</div>
-				<div class="mt-10">
+				<div class="mt-20 lg:mt-28">
+					<h3 class="product-name">VarioBot</h3>
+					<p class="mt-4 max-w-[38rem] lede">
+						A robot made of layers. Swap the wheels or the sensors without redesigning everything
+						else. It's still in early development, and you can{' '}
+						<a href={VARIOBOT_GITHUB_URL} class="font-medium text-link link">
+							follow it on GitHub
+						</a>
+						.
+					</p>
 					<VarioLayers />
 				</div>
-				<figure class="mt-20 grid items-center gap-8 lg:mt-28 lg:grid-cols-2 lg:gap-16">
+				<div class="mt-20 grid items-center gap-8 lg:mt-28 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
 					<Image
-						src={controllerPhoto}
-						alt="The red Universal Robot Controller board wired into a robot"
-						widths={[700, 1400]}
-						sizes="(min-width: 1024px) 38rem, 95vw"
-						class="w-full rounded-3xl"
+						src={controller}
+						alt="The red Universal Robot Controller board, with green screw terminals along its edges"
+						widths={[800, 1600]}
+						sizes="(min-width: 1024px) 42rem, 95vw"
+						class="w-full lg:order-last"
 					/>
-					<figcaption>
-						<p class="font-display text-3xl leading-tight tracking-tight text-balance md:text-4xl">
-							The controller is already on our bench
-						</p>
-						<p class="mt-5 lede">
+					<div>
+						<h3 class="product-name">Universal Robot Controller</h3>
+						<p class="mt-4 lede">
 							The Universal Robot Controller drives four motors with encoders, bus servos, a lidar
 							and CAN FD hardware on up to 36 V, and it works with ROS 2. You can{' '}
 							<a href={CONTROLLER_GITHUB_URL} class="font-medium text-link link">
@@ -150,8 +155,8 @@ const softwareLd = {
 							</a>{' '}
 							and make your own.
 						</p>
-					</figcaption>
-				</figure>
+					</div>
+				</div>
 			</div>
 		</section>
 
@@ -174,6 +179,14 @@ const softwareLd = {
 </BaseLayout>
 
 <style>
+	.product-name {
+		font-family: var(--font-display);
+		font-size: clamp(2rem, 3.5vw, 3rem);
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
 	.hero {
 		position: relative;
 		overflow: hidden;

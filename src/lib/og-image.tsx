@@ -40,8 +40,8 @@ export async function renderOgImagePng(): Promise<Buffer> {
 			<img
 				src={`data:image/png;base64,${storm.toString('base64')}`}
 				width={600}
-				height={586}
-				style={{ position: 'absolute', right: 24, top: 22 }}
+				height={530}
+				style={{ position: 'absolute', right: 24, top: 50 }}
 				alt=""
 			/>
 			<img

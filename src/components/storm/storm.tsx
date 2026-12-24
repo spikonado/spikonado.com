@@ -3,6 +3,7 @@ import poster from '@/assets/storm/poster.webp';
 import type { Product, Storm } from '@/components/storm/scene';
 import { captureException, track } from '@/lib/analytics/client';
 import { VARIOBOT_GITHUB_URL } from '@/lib/links';
+import { SPROCKET_SITE_URL } from '@/lib/seo';
 
 const products: { id: Product; label: string; credit: string; by: string; href: string }[] = [
 	{
@@ -22,9 +23,9 @@ const products: { id: Product; label: string; credit: string; by: string; href: 
 	{
 		id: 'app',
 		label: 'App',
-		credit: 'RCJ Line Studio',
-		by: 'a robot simulator',
-		href: 'https://github.com/kermitsgonnakermicide/rcj-line-sim'
+		credit: 'Sprocket',
+		by: 'built with Sprocket',
+		href: SPROCKET_SITE_URL
 	}
 ];
 
