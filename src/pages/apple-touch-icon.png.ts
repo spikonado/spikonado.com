@@ -8,7 +8,7 @@ export const prerender = true;
 const ICON_SIZE = 180;
 const LOGO_SIZE = 144;
 // iOS fills transparent touch icons with black, so the logo sits on the site background.
-const BACKGROUND = '#f0f4eb';
+const BACKGROUND = '#ffffff';
 
 export const GET: APIRoute = async () => {
 	const svg = await readFile(join(process.cwd(), 'src/assets/logo.svg'));

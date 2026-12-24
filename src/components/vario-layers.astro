@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import controller from '@/assets/vario/layer-controller.webp';
+import drive from '@/assets/vario/layer-drive.webp';
+import lidar from '@/assets/vario/layer-lidar.webp';
+import power from '@/assets/vario/layer-power.webp';
+import roof from '@/assets/vario/layer-roof.webp';
+
+const layers = [
+	{
+		id: 'roof',
+		name: 'Roof',
+		body: 'A flat plate with a 20 mm grid of holes for whatever you add next.',
+		image: roof
+	},
+	{
+		id: 'lidar',
+		name: 'Sensors',
+		body: 'A spinning lidar that maps the room.',
+		image: lidar
+	},
+	{
+		id: 'power',
+		name: 'Power',
+		body: 'Four 18650 cells and a covered switch.',
+		image: power
+	},
+	{
+		id: 'controller',
+		name: 'Controller',
+		body: 'Our Universal Robot Controller runs four motors, servos and the lidar from one board.',
+		image: controller
+	},
+	{
+		id: 'drive',
+		name: 'Wheels',
+		body: 'Four motors with Mecanum wheels, so it can also drive sideways.',
+		image: drive
+	}
+];
+---
+
+<div class="vario grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+	<div class="stack relative mx-auto w-full max-w-[38rem]" aria-hidden="true">
+		{
+			layers
+				.toReversed()
+				.map(({ id, image }) => (
+					<Image
+						src={image}
+						alt=""
+						widths={[600, 1200]}
+						sizes="(min-width: 1024px) 38rem, 90vw"
+						class={`layer layer-${id}`}
+					/>
+				))
+		}
+	</div>
+
+	<fieldset>
+		<legend class="sr-only">Open VarioBot at a layer</legend>
+		{
+			layers.map(({ id, name, body }) => (
+				<label class="option block cursor-pointer rounded-2xl px-5 py-2.5 transition-colors lg:py-4">
+					<input
+						type="radio"
+						name="vario-layer"
+						value={id}
+						checked={id === 'controller'}
+						class="sr-only"
+					/>
+					<span class="block text-xl font-semibold">{name}</span>
+					<span class="option-body mt-1 block text-pretty text-slate">{body}</span>
+				</label>
+			))
+		}
+	</fieldset>
+</div>
+
+<style>
+	.stack {
+		aspect-ratio: 1 / 1.3;
+	}
+
+	.layer {
+		position: absolute;
+		inset: auto 0 0;
+		width: 100%;
+		height: auto;
+		transition: translate 600ms cubic-bezier(0.3, 1.2, 0.4, 1);
+	}
+
+	.vario:has([value='drive']:checked) .layer:nth-child(n + 2),
+	.vario:has([value='controller']:checked) .layer:nth-child(n + 3),
+	.vario:has([value='power']:checked) .layer:nth-child(n + 4),
+	.vario:has([value='lidar']:checked) .layer:nth-child(n + 5) {
+		translate: 0 -30%;
+	}
+
+	.option:hover {
+		background: rgb(255 255 255 / 0.5);
+	}
+
+	.option:has(:checked) {
+		background: white;
+	}
+
+	.option:has(:focus-visible) {
+		outline: 2px solid var(--color-ink);
+	}
+
+	/* Keeps the robot and the whole list on one phone screen. */
+	@media (width < 64rem) {
+		.option:not(:has(:checked)) .option-body {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.layer {
+			transition: none;
+		}
+	}
+</style>

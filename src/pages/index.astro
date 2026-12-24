@@ -1,43 +1,38 @@
 ---
+import { Image } from 'astro:assets';
+import sprocketApp from '@/assets/sprocket-app.webp';
+import controllerPhoto from '@/assets/vario/controller.webp';
 import Footer from '@/components/footer.astro';
-import CopyCommand from '@/components/copy-command';
-import InstallRow from '@/components/sprocket/install-row.astro';
-import SprocketDownload from '@/components/sprocket-download';
-import SprocketScreenshot from '@/components/sprocket-screenshot';
+import Projects from '@/components/projects.astro';
+import StormHero from '@/components/storm/storm';
+import VarioLayers from '@/components/vario-layers.astro';
 import BaseLayout from '@/layouts/base-layout.astro';
-import { fetchLatestSprocketRelease, SPROCKET_NPM_COMMAND } from '@/lib/sprocket-releases';
 import {
-	DEFAULT_DESCRIPTION,
-	DEFAULT_TITLE,
-	SITE_URL,
-	SPROCKET_DESCRIPTION,
-	SPROCKET_SITE_URL
-} from '@/lib/seo';
-import {
-	marketingButtonPrimaryClass,
-	marketingCopyCommandSurfaceClass,
-	marketingProductHeadingClass,
-	marketingSectionBodyClass,
-	marketingSectionHeadingClass
-} from '@/styles/marketing';
-import { cn } from '@/utils';
+	CONTROLLER_GITHUB_URL,
+	SPROCKET_DEMO_URL,
+	SPROCKET_DOWNLOAD_URL,
+	VARIOBOT_GITHUB_URL
+} from '@/lib/links';
+import { SITE_URL, SPROCKET_DESCRIPTION, SPROCKET_SITE_URL } from '@/lib/seo';
 
-const sprocketRelease = await fetchLatestSprocketRelease();
-
-const solvedItems = [
+const abilities = [
 	{
-		title: 'Hardware and software, same platform',
-		body: 'One agent for hardware and software. Ship apps & websites, design electronics, and build full systems without switching tools.'
+		name: 'Designs hardware',
+		body: 'Circuit boards in KiCad, 3D parts in SolidCraft, wiring diagrams and assembly steps.'
 	},
 	{
-		title: 'Built for anyone who invents',
-		body: 'Apps, robots, devices, and the systems that glue them together should all be in reach, not locked behind expert-only tooling.'
+		name: 'Writes software',
+		body: 'Firmware, apps, websites and games, with the tests to check them.'
 	},
 	{
-		title: 'Built for agents and humans',
-		body: 'A stack designed so AI and people can ship together, without fighting the tools along the way.'
+		name: 'Orders parts',
+		body: 'Compares prices and stock across suppliers, then buys once you approve.'
+	},
+	{
+		name: 'Belongs to you',
+		body: 'Free and open source. Runs on your computer with your own AI subscription or API key.'
 	}
-] as const;
+];
 
 const softwareLd = {
 	'@type': 'SoftwareApplication',
@@ -50,165 +45,115 @@ const softwareLd = {
 };
 ---
 
-<BaseLayout title={DEFAULT_TITLE} description={DEFAULT_DESCRIPTION} jsonLd={softwareLd}>
+<BaseLayout jsonLd={softwareLd}>
 	<main id="main">
-		<!-- Hero -->
-		<section
-			class="atmosphere relative overflow-hidden pt-14"
-			data-ph-capture-attribute-section="hero"
-		>
-			<div class="hero-mesh pointer-events-none absolute inset-0" aria-hidden="true"></div>
-			<div
-				class="hero-orb pointer-events-none absolute top-[28%] right-[-8%] h-[28rem] w-[28rem] rounded-full md:top-[18%] md:right-[2%] md:h-[34rem] md:w-[34rem]"
-				aria-hidden="true"
-			>
-			</div>
-
-			<div
-				class="relative mx-auto max-w-4xl px-4 pt-18 pb-20 text-center sm:px-6 sm:pt-26 lg:px-8 lg:pb-24"
-			>
-				<h1 class={cn(marketingSectionHeadingClass, 'text-balance')}>
-					Your imagination is the limit to what you can build
-				</h1>
-				<p class={cn(marketingSectionBodyClass, 'mx-auto mt-7 text-foreground/80 text-balance')}>
-					A way for anyone to build <span class="mark-accent">any kind of technology</span>
-				</p>
+		<section class="hero" data-ph-capture-attribute-section="hero">
+			<div class="hero-copy wrap">
+				<h1>Build more tech, faster.</h1>
 				<p
-					class="mx-auto mt-3 max-w-xl text-base leading-relaxed text-pretty text-muted-foreground md:text-lg"
+					class="mt-6 max-w-[27rem] text-lg leading-relaxed text-pretty md:text-xl md:leading-relaxed"
 				>
-					Our goal is simple: give everyone the tools to invent apps, robots, devices, and the
-					systems that glue them together.
+					Spikonado makes tools that let anyone turn an idea into a working robot, circuit board or
+					app, then change it and build it again.
 				</p>
-
-				<InstallRow release={sprocketRelease} class="mt-10" />
-				<a href={SPROCKET_SITE_URL} class={cn(marketingButtonPrimaryClass, 'mt-6')}>
-					Learn more →
-				</a>
-			</div>
-		</section>
-
-		<!-- Sprocket -->
-		<section
-			id="sprocket"
-			class="border-t border-border/50 bg-background"
-			data-ph-capture-attribute-section="sprocket"
-		>
-			<div
-				class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-28"
-			>
-				<div>
-					<h2 class={marketingProductHeadingClass}>Sprocket</h2>
-					<p class={cn(marketingSectionBodyClass, 'mt-6')}>
-						The best AI agent for hardware and software.
-					</p>
-					<p class={cn(marketingSectionBodyClass, 'mt-4')}>
-						Sprocket designs electronics, tests code end-to-end, and can buy anything that's needed
-						for your project.
-					</p>
-					<div class="mt-8 flex w-full max-w-md flex-col gap-3">
-						<div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-							<SprocketDownload
-								client:visible
-								release={sprocketRelease}
-								showAlternates={false}
-								className="min-w-0 flex-1"
-							/>
-							<a href={SPROCKET_SITE_URL} class={cn(marketingButtonPrimaryClass, 'shrink-0')}>
-								Learn more →
-							</a>
-						</div>
-						<CopyCommand
-							client:visible
-							command={SPROCKET_NPM_COMMAND}
-							className={cn('w-full min-w-0', marketingCopyCommandSurfaceClass)}
-						/>
-					</div>
-				</div>
-
-				<div class="relative">
-					<div
-						class="pointer-events-none absolute -inset-4 rounded-[2rem] bg-linear-to-br from-accent/15 via-transparent to-accent/5 blur-2xl"
-						aria-hidden="true"
-					>
-					</div>
-					<figure
-						class="relative overflow-hidden rounded-2xl border border-border/70 bg-ink shadow-[0_30px_80px_-40px_oklch(0.2_0.02_260/0.7)]"
-					>
-						<SprocketScreenshot client:visible />
-					</figure>
+				<div class="mt-8 flex flex-wrap gap-3">
+					<a href={SPROCKET_DOWNLOAD_URL} class="button button-ink">Get Sprocket</a>
+					<a href="#projects" class="button button-white">See what people built</a>
 				</div>
 			</div>
+			<StormHero client:load />
 		</section>
 
-		<!-- Platform / Solved -->
-		<section
-			id="platform"
-			class="border-t border-border/50 bg-surface"
-			data-ph-capture-attribute-section="platform"
-		>
-			<div
-				class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16 lg:px-8 lg:py-28"
-			>
-				<div>
-					<h2 class={marketingSectionHeadingClass}>Solved.</h2>
-					<p class={cn(marketingSectionBodyClass, 'mt-6')}>
-						We take on the hard parts of building technology so you, and your agents, can move from
-						idea to working system without reinventing the stack.
-					</p>
-					<p class="mt-8 text-xl font-semibold text-foreground">
-						Spikonado is better than stitching it together yourself.
-					</p>
-					<a href="/#sprocket" class={cn(marketingButtonPrimaryClass, 'mt-8')}>
-						Here's how to start →
-					</a>
+		<section id="sprocket" class="py-24 md:py-32" data-ph-capture-attribute-section="sprocket">
+			<div class="wrap">
+				<div class="grid items-end gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+					<h2>Tell Sprocket what you want to build</h2>
+					<div>
+						<p class="lede">
+							Sprocket is our AI agent for building real products. It does the engineering with you,
+							from the first sketch to the parts order. When you want something different, ask and
+							it changes the design.
+						</p>
+						<p class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-lg font-medium text-link">
+							<a href={SPROCKET_DEMO_URL} class="link">Try the live demo</a>
+							<a href={SPROCKET_SITE_URL} class="link">Visit usesprocket.dev</a>
+						</p>
+					</div>
 				</div>
-
-				<ul class="divide-y divide-border/60 border-y border-border/60">
+				<div class="mt-14 overflow-hidden rounded-3xl bg-sky px-4 pt-4 md:mt-16 md:px-16 md:pt-16">
+					<Image
+						src={sprocketApp}
+						alt="Sprocket showing the studio render it made of the Meridian One watch, with other agents working on a dev board in the sidebar"
+						widths={[800, 1400, 2000]}
+						sizes="(min-width: 1280px) 72rem, 95vw"
+						class="w-full rounded-t-xl"
+					/>
+				</div>
+				<dl class="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
 					{
-						solvedItems.map((item) => (
-							<li class="flex gap-4 py-7 md:py-8">
-								<span
-									class="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-strong md:h-8 md:w-8"
-									aria-hidden="true"
-								>
-									<svg viewBox="0 0 16 16" class="h-4 w-4 md:h-[1.1rem] md:w-[1.1rem]" fill="none">
-										<path
-											d="M3.5 8.5 6.5 11.5 12.5 4.5"
-											stroke="currentColor"
-											stroke-width="1.8"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-										/>
-									</svg>
-								</span>
-								<div>
-									<p class="text-lg font-semibold text-foreground md:text-xl">{item.title}</p>
-									<p class="mt-2 text-base leading-relaxed text-muted-foreground md:text-lg">
-										{item.body}
-									</p>
-								</div>
-							</li>
+						abilities.map(({ name, body }) => (
+							<div>
+								<dt class="text-lg font-semibold">{name}</dt>
+								<dd class="mt-2 text-pretty text-slate">{body}</dd>
+							</div>
 						))
 					}
-				</ul>
+				</dl>
 			</div>
 		</section>
 
-		<!-- Vario -->
-		<section
-			id="vario"
-			class="border-t border-border/50 bg-background"
-			data-ph-capture-attribute-section="vario"
-		>
-			<div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-				<div class="max-w-3xl">
-					<p class="font-mono text-xs font-medium tracking-[0.14em] text-accent-strong uppercase">
-						Coming Soon
+		<section id="projects" class="pb-24 md:pb-32" data-ph-capture-attribute-section="projects">
+			<div class="wrap">
+				<h2 class="max-w-[14ch]">People are already building with it</h2>
+				<div class="mt-12 md:mt-16">
+					<Projects />
+				</div>
+			</div>
+		</section>
+
+		<section id="vario" class="bg-haze py-24 md:py-32" data-ph-capture-attribute-section="vario">
+			<div class="wrap">
+				<div class="grid items-end gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+					<h2>Vario is a robot you rebuild one layer at a time</h2>
+					<p class="lede">
+						Swap the wheels or the sensors and keep everything else. The first robot, VarioBot, is
+						open source and still in early development.{' '}
+						<a href={VARIOBOT_GITHUB_URL} class="font-medium text-link link">Follow it on GitHub</a>
 					</p>
-					<h2 class={cn(marketingProductHeadingClass, 'mt-3')}>Vario</h2>
-					<p class={cn(marketingSectionBodyClass, 'mt-6')}>
-						Modular robotics hardware for every use case.
-					</p>
+				</div>
+				<div class="mt-10">
+					<VarioLayers />
+				</div>
+				<figure class="mt-20 grid items-center gap-8 lg:mt-28 lg:grid-cols-2 lg:gap-16">
+					<Image
+						src={controllerPhoto}
+						alt="The red Universal Robot Controller board wired into a robot"
+						widths={[700, 1400]}
+						sizes="(min-width: 1024px) 38rem, 95vw"
+						class="w-full rounded-3xl"
+					/>
+					<figcaption>
+						<p class="font-display text-3xl leading-tight tracking-tight text-balance md:text-4xl">
+							The controller is already on our bench
+						</p>
+						<p class="mt-5 lede">
+							The Universal Robot Controller drives four motors with encoders, bus servos, a lidar
+							and CAN FD hardware on up to 36 V, and it works with ROS 2. You can{' '}
+							<a href={CONTROLLER_GITHUB_URL} class="font-medium text-link link"
+								>get the board files</a
+							> and make your own.
+						</p>
+					</figcaption>
+				</figure>
+			</div>
+		</section>
+
+		<section class="bg-sky py-28 text-center md:py-40" data-ph-capture-attribute-section="start">
+			<div class="wrap">
+				<h2 class="mx-auto max-w-[16ch]">What will you build first?</h2>
+				<div class="mt-10 flex flex-wrap justify-center gap-3">
+					<a href={SPROCKET_DOWNLOAD_URL} class="button button-ink">Get Sprocket</a>
+					<a href={SPROCKET_DEMO_URL} class="button button-white">Try the live demo</a>
 				</div>
 			</div>
 		</section>
@@ -216,3 +161,100 @@ const softwareLd = {
 
 	<Footer />
 </BaseLayout>
+
+<style>
+	.hero {
+		position: relative;
+		overflow: hidden;
+		background: linear-gradient(#7db7e3, var(--color-sky) 35%, #cfe5f5 82%, #fff);
+	}
+
+	.hero-copy {
+		position: relative;
+		z-index: 1;
+		padding-top: 7.5rem;
+		pointer-events: none;
+	}
+
+	.hero-copy > * {
+		pointer-events: auto;
+	}
+
+	h1 {
+		font-size: min(16.5vw, 7rem);
+		line-height: 0.94;
+	}
+
+	.hero :global(.storm) {
+		position: relative;
+		height: 37rem;
+	}
+
+	.hero :global(.storm canvas),
+	.hero :global(.storm img) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: calc(100% - 4.5rem);
+		object-fit: contain;
+	}
+
+	.hero :global(.storm canvas) {
+		opacity: 0;
+		transition: opacity 500ms;
+	}
+
+	.hero :global(.storm[data-status='ready'] canvas) {
+		opacity: 1;
+	}
+
+	.hero :global(.storm-controls) {
+		position: absolute;
+		inset: auto 0 1.5rem;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	@media (width >= 64rem) {
+		.hero {
+			height: clamp(42rem, 100svh, 62rem);
+		}
+
+		.hero-copy {
+			display: flex;
+			height: 100%;
+			flex-direction: column;
+			justify-content: center;
+			padding-top: 3rem;
+		}
+
+		h1 {
+			max-width: 6.5ch;
+			font-size: clamp(4.5rem, 7.6vw, 7.5rem);
+		}
+
+		.hero :global(.storm) {
+			position: absolute;
+			inset: 0;
+			height: auto;
+		}
+
+		.hero :global(.storm canvas),
+		.hero :global(.storm img) {
+			height: calc(100% - 1.5rem);
+		}
+
+		.hero :global(.storm img) {
+			left: 43%;
+			width: 57%;
+		}
+
+		.hero :global(.storm-controls) {
+			left: 43%;
+			bottom: 2rem;
+		}
+	}
+</style>

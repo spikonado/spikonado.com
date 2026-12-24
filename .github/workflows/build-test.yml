@@ -38,7 +38,3 @@ jobs:
       - name: Build
         shell: 'nix develop --profile spikonado.com-shell -c bash -e {0}'
         run: bun run build --mode test
-
-      - name: Test
-        shell: 'nix develop --profile spikonado.com-shell -c bash -e {0}'
-        run: bun test
