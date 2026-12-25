@@ -8,6 +8,7 @@ export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
 
 const INK = '#0b1d30';
+const WIND_HEIGHT = 400;
 
 const PRODUCTS = [
 	{ image: 'vario/controller', left: 70, top: 330, width: 270 },
@@ -21,7 +22,7 @@ const dataUrl = (type: string, data: Buffer | string) =>
 	`data:image/${type};base64,${Buffer.from(data).toString('base64')}`;
 
 function windSvg() {
-	const wind = { width: OG_IMAGE_WIDTH, height: 400, turn: 3.6, gust: 0 };
+	const wind = { width: OG_IMAGE_WIDTH, height: WIND_HEIGHT, turn: 3.6, gust: 0 };
 
 	const ribbons = [false, true].flatMap((front) =>
 		windRibbons(wind, front).map(
@@ -67,7 +68,7 @@ export async function renderOgImagePng(): Promise<Buffer> {
 			<img
 				src={dataUrl('svg+xml', windSvg())}
 				width={OG_IMAGE_WIDTH}
-				height={400}
+				height={WIND_HEIGHT}
 				style={{ position: 'absolute', left: 0, top: 225 }}
 				alt=""
 			/>

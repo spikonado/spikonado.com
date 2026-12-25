@@ -14,8 +14,8 @@ export function startProductStorm(stage: HTMLElement) {
 	const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const step = FULL_TURN / products.length;
 
-	const wind: Wind = { width: 0, height: 0, turn: 0, gust: 0 };
 	const pointer = { x: 0, y: 0, strength: 0, inside: false };
+	const wind: Wind = { width: 0, height: 0, turn: 0, gust: 0, pointer };
 	let playing = !reducedMotion;
 	let picked = false;
 	// Each product's angle is `spin` plus its share of the ring, and the front of the ring is 0.
@@ -72,7 +72,6 @@ export function startProductStorm(stage: HTMLElement) {
 		wind.gust += (Math.min(1, Math.abs(velocity) / 12) - wind.gust) * Math.min(1, elapsed * 5);
 		pointer.strength +=
 			(Number(pointer.inside && playing) - pointer.strength) * Math.min(1, elapsed * 5);
-		wind.pointer = pointer;
 
 		stage.style.setProperty('--spin', `${spin}rad`);
 		paint(back, false);
@@ -88,18 +87,19 @@ export function startProductStorm(stage: HTMLElement) {
 	const pick = (next: number) => {
 		target = next;
 		picked = true;
-		const index = (-Math.round(next / step) % products.length) + products.length;
-		const product = products[index % products.length];
+		const count = products.length;
+		const product = products[((-Math.round(next / step) % count) + count) % count];
 		track('storm_product_picked', { product: product.hash.slice(1) }, product);
 		schedule();
 	};
 
 	/** Turns the shorter way round. Returns false when the product is already in front. */
 	const bringForward = (index: number) => {
-		const away = Math.round(target / step) + index;
+		const turned = Math.round(target / step);
+		const away = turned + index;
 		const steps = away - products.length * Math.round(away / products.length);
 
-		if (steps) pick((Math.round(target / step) - steps) * step);
+		if (steps) pick((turned - steps) * step);
 
 		return steps !== 0;
 	};

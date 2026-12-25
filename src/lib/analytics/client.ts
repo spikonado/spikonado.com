@@ -11,7 +11,7 @@ const SECTION_ATTRIBUTE = 'data-ph-capture-attribute-section';
 
 let initialized = false;
 
-// Islands can capture before the layout script runs, so every call initializes on demand.
+// Component scripts can capture before the layout script runs, so every call initializes on demand.
 function client(): typeof posthog | undefined {
 	if (!initialized) {
 		initialized = true;
