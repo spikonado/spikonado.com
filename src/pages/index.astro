@@ -4,7 +4,7 @@ import sprocketApp from '@/assets/sprocket-app.webp';
 import controller from '@/assets/vario/controller.webp';
 import Footer from '@/components/footer.astro';
 import Projects from '@/components/projects.astro';
-import StormHero from '@/components/storm/storm';
+import ProductStorm from '@/components/storm/product-storm.astro';
 import VarioLayers from '@/components/vario-layers.astro';
 import BaseLayout from '@/layouts/base-layout.astro';
 import {
@@ -48,13 +48,13 @@ const softwareLd = {
 <BaseLayout jsonLd={[softwareLd]}>
 	<main id="main">
 		<section class="hero" data-ph-capture-attribute-section="hero">
-			<div class="hero-copy wrap">
+			<div class="wrap relative z-1 text-center">
 				<h1>Build more tech, faster.</h1>
-				<p class="mt-6 max-w-[27rem] text-lg leading-relaxed text-pretty md:text-xl md:leading-relaxed">
+				<p class="mx-auto mt-5 max-w-[42rem] text-lg leading-relaxed text-balance md:text-xl md:leading-relaxed">
 					Spikonado makes tools that let anyone turn an idea into a working robot, circuit board or
 					app, then change it and build it again.
 				</p>
-				<div class="mt-8 flex flex-wrap gap-3">
+				<div class="mt-7 flex flex-wrap justify-center gap-3">
 					<a href={SPROCKET_DOWNLOAD_URL} class="button button-ink">
 						Get Sprocket
 					</a>
@@ -63,7 +63,7 @@ const softwareLd = {
 					</a>
 				</div>
 			</div>
-			<StormHero client:load />
+			<ProductStorm />
 		</section>
 
 		<section id="sprocket" class="py-24 md:py-32" data-ph-capture-attribute-section="sprocket">
@@ -125,7 +125,7 @@ const softwareLd = {
 						open source.
 					</p>
 				</div>
-				<div class="mt-20 lg:mt-28">
+				<div id="variobot" class="mt-20 lg:mt-28">
 					<h3 class="product-name">VarioBot</h3>
 					<p class="mt-4 max-w-[38rem] lede">
 						A robot made of layers. Swap the wheels or the sensors without redesigning everything
@@ -137,7 +137,10 @@ const softwareLd = {
 					</p>
 					<VarioLayers />
 				</div>
-				<div class="mt-20 grid items-center gap-8 lg:mt-28 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+				<div
+					id="controller"
+					class="mt-20 grid items-center gap-8 lg:mt-28 lg:grid-cols-[1fr_1.15fr] lg:gap-16"
+				>
 					<Image
 						src={controller}
 						alt="The red Universal Robot Controller board, with green screw terminals along its edges"
@@ -188,97 +191,15 @@ const softwareLd = {
 	}
 
 	.hero {
-		position: relative;
-		overflow: hidden;
-		background: linear-gradient(#7db7e3, var(--color-sky) 35%, #cfe5f5 82%, #fff);
-	}
-
-	.hero-copy {
-		position: relative;
-		z-index: 1;
-		padding-top: 7.5rem;
-		pointer-events: none;
-	}
-
-	.hero-copy > * {
-		pointer-events: auto;
+		isolation: isolate;
+		overflow: clip;
+		padding-top: 6rem;
+		padding-bottom: 2.5rem;
+		background: linear-gradient(#7db7e3, var(--color-sky) 55%, #b9d9f1 86%, #fff);
 	}
 
 	h1 {
-		font-size: min(16.5vw, 7rem);
+		font-size: clamp(3.5rem, 7.2vw, 7rem);
 		line-height: 0.94;
-	}
-
-	.hero :global(.storm) {
-		position: relative;
-		height: 37rem;
-	}
-
-	.hero :global(.storm canvas),
-	.hero :global(.storm img) {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: calc(100% - 4.5rem);
-		object-fit: contain;
-	}
-
-	.hero :global(.storm canvas) {
-		opacity: 0;
-		transition: opacity 500ms;
-	}
-
-	.hero :global(.storm[data-status='ready'] canvas) {
-		opacity: 1;
-	}
-
-	.hero :global(.storm-controls) {
-		position: absolute;
-		inset: auto 0 1.5rem;
-		z-index: 1;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	@media (width >= 64rem) {
-		.hero {
-			height: clamp(42rem, 100svh, 62rem);
-		}
-
-		.hero-copy {
-			display: flex;
-			height: 100%;
-			flex-direction: column;
-			justify-content: center;
-			padding-top: 3rem;
-		}
-
-		h1 {
-			max-width: 6.5ch;
-			font-size: clamp(4.5rem, 7.6vw, 7.5rem);
-		}
-
-		.hero :global(.storm) {
-			position: absolute;
-			inset: 0;
-			height: auto;
-		}
-
-		.hero :global(.storm canvas),
-		.hero :global(.storm img) {
-			height: calc(100% - 1.5rem);
-		}
-
-		.hero :global(.storm img) {
-			left: 43%;
-			width: 57%;
-		}
-
-		.hero :global(.storm-controls) {
-			left: 43%;
-			bottom: 2rem;
-		}
 	}
 </style>

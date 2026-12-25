@@ -1,0 +1,194 @@
+---
+import { Image } from 'astro:assets';
+import sprocketApp from '@/assets/sprocket-dark.webp';
+import controller from '@/assets/vario/controller.webp';
+import variobot from '@/assets/vario/variobot.webp';
+
+const products = [
+	{
+		name: 'Sprocket',
+		body: 'The AI agent that builds hardware and software with you',
+		href: '#sprocket',
+		image: sprocketApp
+	},
+	{
+		name: 'VarioBot',
+		body: 'An open source robot made of layers you can swap',
+		href: '#variobot',
+		image: variobot
+	},
+	{
+		name: 'Universal Robot Controller',
+		body: 'One open source board that runs your whole robot',
+		href: '#controller',
+		image: controller
+	}
+];
+---
+
+<div class="stage" data-product-storm>
+	<canvas aria-hidden="true"></canvas>
+	<canvas aria-hidden="true" class="front"></canvas>
+	<ul>
+		{products.map(({ name, body, href, image }, index) => (
+			<li style={{ '--place': index }}>
+				<a {href} data-product draggable="false">
+					<Image
+						src={image}
+						alt=""
+						widths={[480, 960, 1400]}
+						sizes="(min-width: 1024px) 36rem, 90vw"
+						loading="eager"
+						draggable="false"
+						class:list={{ screen: image === sprocketApp }}
+					/>
+					<span class="name">{name}</span>
+					<span class="body">{body}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+	<button
+		type="button"
+		data-storm-toggle
+		hidden
+		class="absolute right-5 bottom-6 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-white text-ink md:right-10"
+	>
+		<svg
+			viewBox="0 0 16 16"
+			class="pointer-events-none size-4"
+			fill="currentColor"
+			aria-hidden="true"
+		>
+			<path />
+		</svg>
+	</button>
+</div>
+
+<style>
+	.stage {
+		--spin: 0rad;
+		--picture: clamp(13rem, 35svh, 25rem);
+		--tip: calc(var(--picture) * 0.26);
+		--caption: 5.5rem;
+		--reach: min(39vw, 36rem);
+		position: relative;
+		height: calc(var(--picture) * 1.14 + var(--tip) + var(--caption));
+		touch-action: pan-y;
+		user-select: none;
+		cursor: grab;
+	}
+
+	.stage[data-dragging] {
+		cursor: grabbing;
+	}
+
+	.stage[data-dragging] a {
+		pointer-events: none;
+	}
+
+	canvas {
+		position: absolute;
+		top: calc(var(--picture) * -0.24);
+		width: 100%;
+		height: calc(var(--picture) * 1.38 + var(--tip));
+		pointer-events: none;
+	}
+
+	.front {
+		z-index: 2;
+	}
+
+	ul {
+		position: absolute;
+		inset: auto 0 var(--tip);
+		width: min(100%, 90rem);
+		margin-inline: auto;
+	}
+
+	li {
+		/* 1 at the front of the ring, -1 at the back. */
+		--angle: calc(var(--spin) + var(--place) * 120deg);
+		--depth: cos(var(--angle));
+		position: absolute;
+		bottom: 0;
+		left: 50%;
+		z-index: calc(2 + 2 * var(--depth));
+		width: max-content;
+		transform-origin: 50% calc(100% - var(--caption));
+		transform: translate(
+				calc(-50% + sin(var(--angle)) * var(--reach)),
+				calc((var(--depth) - 1) * var(--picture) * 0.22)
+			)
+			scale(calc(0.72 + 0.28 * var(--depth)));
+	}
+
+	a {
+		display: flex;
+		height: calc(var(--picture) + var(--caption));
+		flex-direction: column;
+		align-items: center;
+		border-radius: 1rem;
+		text-align: center;
+		-webkit-touch-callout: none;
+	}
+
+	img {
+		width: auto;
+		height: var(--picture);
+		min-height: 0;
+		max-width: 88vw;
+		object-fit: contain;
+	}
+
+	.screen {
+		border-radius: 0.75rem;
+		height: auto;
+		max-height: var(--picture);
+		margin-top: auto;
+	}
+
+	/* The storm touches down on the front product's name. */
+	.name,
+	.body {
+		translate: 0 calc(clamp(0, var(--depth) * 2 - 1, 1) * var(--tip));
+	}
+
+	.name {
+		margin-top: 0.75rem;
+		font-family: var(--font-display);
+		font-size: 1.75rem;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+
+	.body {
+		margin-top: 0.35rem;
+		opacity: clamp(0, var(--depth) * 4 - 3, 1);
+	}
+
+	@media (width < 64rem) {
+		.stage {
+			--picture: min(35svh, 62vw);
+			--caption: 7rem;
+			--reach: 40vw;
+		}
+
+		/* Leaves room for the pause button. */
+		.body {
+			max-width: 15rem;
+		}
+
+		.name {
+			opacity: clamp(0, var(--depth) * 2 - 1, 1);
+		}
+	}
+</style>
+
+<script>
+	import { startProductStorm } from './product-storm';
+
+	const stage = document.querySelector<HTMLElement>('[data-product-storm]');
+
+	if (stage) startProductStorm(stage);
+</script>
