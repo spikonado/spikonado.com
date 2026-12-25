@@ -6,6 +6,7 @@ const NEXT_PRODUCT_SECONDS = 5;
 const SPRING = 3.4;
 const MAX_SPIN = 26;
 const DRAG_THRESHOLD = 6;
+const MAX_DENSITY = 1.5;
 
 export function startProductStorm(stage: HTMLElement) {
 	const products = [...stage.querySelectorAll<HTMLAnchorElement>('[data-product]')];
@@ -17,7 +18,6 @@ export function startProductStorm(stage: HTMLElement) {
 	const pointer = { x: 0, y: 0, strength: 0, inside: false };
 	const wind: Wind = { width: 0, height: 0, turn: 0, gust: 0, pointer };
 	let playing = !reducedMotion;
-	let picked = false;
 	// Each product's angle is `spin` plus its share of the ring, and the front of the ring is 0.
 	// One whole turn ahead looks the same, so the products whirl once on arrival.
 	let spin = reducedMotion ? 0 : FULL_TURN;
@@ -63,7 +63,8 @@ export function startProductStorm(stage: HTMLElement) {
 
 		if (playing) {
 			wind.turn += elapsed;
-			waited = settled && !picked ? waited + elapsed : 0;
+			const focused = products.some((product) => product.matches(':focus-visible'));
+			waited = settled && !focused ? waited + elapsed : 0;
 
 			if (waited > NEXT_PRODUCT_SECONDS) target -= step;
 		}
@@ -86,7 +87,6 @@ export function startProductStorm(stage: HTMLElement) {
 
 	const pick = (next: number) => {
 		target = next;
-		picked = true;
 		const count = products.length;
 		const product = products[((-Math.round(next / step) % count) + count) % count];
 		track('storm_product_picked', { product: product.hash.slice(1) }, product);
@@ -190,7 +190,7 @@ export function startProductStorm(stage: HTMLElement) {
 	showPlaying();
 
 	new ResizeObserver(() => {
-		const density = Math.min(window.devicePixelRatio, 2);
+		const density = Math.min(window.devicePixelRatio, MAX_DENSITY);
 		wind.width = back.clientWidth;
 		wind.height = back.clientHeight;
 

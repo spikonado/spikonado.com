@@ -32,7 +32,9 @@ function client(): typeof posthog | undefined {
 			defaults: '2026-08-30',
 			strict_script_versioning: true,
 			capture_exceptions: true,
-			capture_performance: { web_vitals: true, network_timing: true }
+			capture_performance: { web_vitals: true, network_timing: true },
+			// Reading the storm's canvases back for replay freezes the page.
+			session_recording: { captureCanvas: { recordCanvas: false } }
 		});
 		posthog.register({ site: 'spikonado_marketing' });
 		trackSectionViews();
