@@ -161,8 +161,9 @@ export function startProductStorm(stage: HTMLElement) {
 		} else schedule();
 	};
 
-	stage.addEventListener('pointerup', release);
-	stage.addEventListener('pointercancel', release);
+	// A press can end outside the stage before the drag captures the pointer.
+	window.addEventListener('pointerup', release);
+	window.addEventListener('pointercancel', release);
 	stage.addEventListener('pointerleave', () => {
 		pointer.inside = false;
 	});
@@ -177,6 +178,12 @@ export function startProductStorm(stage: HTMLElement) {
 
 	toggle.addEventListener('click', () => {
 		playing = !playing;
+
+		if (!playing) {
+			spin = target;
+			velocity = 0;
+		}
+
 		showPlaying();
 	});
 	toggle.hidden = false;
