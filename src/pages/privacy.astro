@@ -1,4 +1,5 @@
 ---
+import Footer from '@/components/footer.astro';
 import BaseLayout from '@/layouts/base-layout.astro';
 import { titleWithBrand } from '@/lib/seo';
 
@@ -40,35 +41,22 @@ const sections = [
 	title={titleWithBrand('Privacy Policy')}
 	description="Learn how Spikonado collects, uses, and protects information from website visitors."
 >
-	<main id="main" class="atmosphere min-h-svh px-6 pt-28 pb-20 sm:px-8 sm:pt-32">
-		<article class="mx-auto max-w-3xl">
-			<p class="font-mono text-xs font-medium tracking-[0.14em] text-accent-strong uppercase">
-				Privacy
-			</p>
-			<h1 class="mt-3 text-5xl leading-tight font-semibold tracking-tight text-foreground sm:text-6xl">
-				Privacy Policy
-			</h1>
-			<p class="mt-5 font-sans text-sm text-muted-foreground">Last updated December 20, 2026</p>
+	<main id="main" class="bg-linear-to-b from-sky to-white to-[32rem] pt-36 pb-24 md:pt-44 md:pb-32">
+		<article class="wrap">
+			<h1 class="text-6xl md:text-8xl">Privacy policy</h1>
+			<p class="mt-6">Last updated December 20, 2026</p>
 
-			<div class="mt-12 space-y-10">
+			<div class="mt-16 max-w-2xl space-y-10 md:mt-24">
 				{sections.map((section) => (
 					<section>
-						<h2 class="text-2xl font-semibold text-foreground">{section.title}</h2>
+						<h2 class="text-3xl">{section.title}</h2>
 						{section.body.map((paragraph) => (
-							<p class="mt-3 font-sans text-lg leading-relaxed text-muted-foreground">
-								{paragraph}
-							</p>
+							<p class="mt-3 lede">{paragraph}</p>
 						))}
 					</section>
 				))}
 			</div>
-
-			<a
-				href="/"
-				class="mt-14 inline-flex font-sans text-base font-medium text-accent-strong underline decoration-accent-strong/30 underline-offset-4 transition-colors hover:decoration-accent-strong"
-			>
-				Return home
-			</a>
 		</article>
 	</main>
+	<Footer />
 </BaseLayout>

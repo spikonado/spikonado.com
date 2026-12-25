@@ -1,6 +1,6 @@
 ---
 import '@fontsource-variable/geist/wght.css';
-import '@fontsource-variable/geist-mono/wght.css';
+import '@fontsource/geist-serif/latin-400.css';
 import '@/styles/global.css';
 import logoSvg from '@/assets/logo.svg';
 import Navbar from '@/components/navbar.astro';
@@ -71,7 +71,7 @@ const jsonLdDocument = {
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="color-scheme" content="light" />
-		<meta name="theme-color" content="#f0f4eb" />
+		<meta name="theme-color" content="#7db7e3" />
 		<link rel="icon" type="image/svg+xml" href={logoSvg.src} />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="canonical" href={canonicalURL} />
@@ -113,7 +113,7 @@ const jsonLdDocument = {
 	<body>
 		<a
 			href="#main"
-			class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-100 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:text-background"
+			class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-100 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
 		>
 			Skip to content
 		</a>

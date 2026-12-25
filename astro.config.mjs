@@ -1,7 +1,6 @@
 // @ts-check
 
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import posthog from '@posthog/rollup-plugin';
 import tailwindcss from '@tailwindcss/vite';
@@ -30,8 +29,7 @@ export default defineConfig({
 	integrations: [
 		sitemap({
 			filter: (page) => !page.includes('/api/')
-		}),
-		react()
+		})
 	],
 	adapter: vercel(),
 

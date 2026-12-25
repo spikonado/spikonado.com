@@ -6,10 +6,10 @@ export const TWITTER_HANDLE = '@spikonado';
 /** Stable social preview image generated at build time (`src/pages/og.png.ts`). */
 export const DEFAULT_OG_IMAGE = '/og.png';
 
-export const DEFAULT_TITLE = 'Spikonado | Your imagination is the limit';
+export const DEFAULT_TITLE = 'Spikonado | Build more tech, faster';
 
 export const DEFAULT_DESCRIPTION =
-	'Spikonado helps anyone build apps, robots, devices, and the systems that glue them together.';
+	'Spikonado makes tools that let anyone turn an idea into a working robot, circuit board or app, then change it and build it again.';
 
 export const SPROCKET_DESCRIPTION =
 	'Sprocket is the best AI agent for hardware and software. Create schematics, write and test code, use rich web and file context, and buy anything your project needs within approved limits.';
