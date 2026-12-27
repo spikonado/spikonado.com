@@ -2,119 +2,95 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
+import { windRibbons } from '@/components/storm/wind';
 
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
 
-/** Hex approximations of the site's oklch tokens for Satori. */
-const colors = {
-	background: '#edf2e8',
-	foreground: '#0c121a',
-	accentStrong: '#006ac0',
-	accentSoft: '#cbeafb',
-	muted: '#575e69'
-} as const;
+const INK = '#0b1d30';
+const WIND_HEIGHT = 400;
 
-async function loadFont(weight: 400 | 600) {
-	const path = `@fontsource/geist/files/geist-latin-${weight}-normal.woff`;
+const PRODUCTS = [
+	{ image: 'vario/controller', left: 70, top: 330, width: 270 },
+	{ image: 'vario/variobot', left: 885, top: 320, width: 220 },
+	{ image: 'sprocket-dark', left: 375, top: 310, width: 450 }
+];
 
-	return {
-		name: 'Geist',
-		data: await readFile(join(process.cwd(), 'node_modules', path)),
-		weight,
-		style: 'normal'
-	} as const;
+const read = (path: string) => readFile(join(process.cwd(), path));
+
+const dataUrl = (type: string, data: Buffer | string) =>
+	`data:image/${type};base64,${Buffer.from(data).toString('base64')}`;
+
+function windSvg() {
+	const wind = { width: OG_IMAGE_WIDTH, height: WIND_HEIGHT, turn: 3.6, gust: 0 };
+
+	const ribbons = [false, true].flatMap((front) =>
+		windRibbons(wind, front).map(
+			(outline) =>
+				`<polygon opacity="${front ? 1 : 0.6}" points="${outline.map(({ x, y }) => `${x},${y}`).join(' ')}"/>`
+		)
+	);
+
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${wind.width}" height="${wind.height}" fill="#fff">${ribbons.join('')}</svg>`;
 }
 
 export async function renderOgImagePng(): Promise<Buffer> {
-	const [regular, semibold, lockup] = await Promise.all([
-		loadFont(400),
-		loadFont(600),
-		readFile(join(process.cwd(), 'src/assets/spikonado-lockup.svg'), 'utf8')
+	const [serif, lockup, ...products] = await Promise.all([
+		read('node_modules/@fontsource/geist-serif/files/geist-serif-latin-400-normal.woff'),
+		read('src/assets/spikonado-lockup.svg'),
+		...PRODUCTS.map(({ image, width }) =>
+			sharp(join(process.cwd(), `src/assets/${image}.webp`))
+				.resize(width * 2)
+				.png()
+				.toBuffer()
+		)
 	]);
 
-	const lockupSrc = `data:image/svg+xml;base64,${Buffer.from(
-		lockup.replace('currentColor', colors.foreground)
-	).toString('base64')}`;
+	const whiteLogo = lockup
+		.toString()
+		.replace('currentColor', INK)
+		.replace(/fill="#[0-9a-f]+"/i, 'fill="#ffffff"');
 
 	const svg = await satori(
 		<div
 			style={{
 				width: '100%',
 				height: '100%',
-				boxSizing: 'border-box',
 				display: 'flex',
 				flexDirection: 'column',
-				justifyContent: 'space-between',
-				padding: '72px 80px',
-				backgroundColor: colors.background,
-				backgroundImage:
-					'radial-gradient(ellipse 55% 70% at 88% 42%, rgba(203, 234, 251, 0.85) 0%, rgba(237, 242, 232, 0) 68%), radial-gradient(ellipse 40% 50% at 12% 88%, rgba(203, 234, 251, 0.35) 0%, rgba(237, 242, 232, 0) 70%)',
-				color: colors.foreground,
-				fontFamily: 'Geist'
+				alignItems: 'center',
+				paddingTop: 44,
+				backgroundImage: 'linear-gradient(#7db7e3, #8cc0e7 55%, #cfe5f5)',
+				color: INK,
+				fontFamily: 'Geist Serif'
 			}}
 		>
-			<img src={lockupSrc} height={56} style={{ alignSelf: 'flex-start' }} alt="" />
-			<div style={{ display: 'flex', flexDirection: 'column', gap: '28px', maxWidth: 920 }}>
-				<div
-					style={{
-						display: 'flex',
-						flexWrap: 'wrap',
-						fontSize: 68,
-						fontWeight: 600,
-						letterSpacing: '-0.025em',
-						lineHeight: 1.12
-					}}
-				>
-					<span>A way for anyone to build </span>
-					<span
-						style={{
-							color: colors.accentStrong,
-							backgroundColor: colors.accentSoft,
-							padding: '0 12px 6px',
-							borderRadius: '10px',
-							display: 'flex'
-						}}
-					>
-						any kind of technology
-					</span>
-				</div>
-				<div
-					style={{
-						fontSize: 28,
-						fontWeight: 400,
-						color: colors.muted,
-						lineHeight: 1.35,
-						maxWidth: 720
-					}}
-				>
-					Build apps, robots, devices, and the systems that glue them together.
-				</div>
-			</div>
-			<div
-				style={{
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'space-between',
-					fontSize: 22,
-					color: colors.muted
-				}}
-			>
-				<span>spikonado.com</span>
-				<span
-					style={{
-						display: 'flex',
-						alignItems: 'center',
-						gap: '10px',
-						color: colors.accentStrong,
-						fontWeight: 600
-					}}
-				>
-					Build more tech, faster.
-				</span>
+			<img
+				src={dataUrl('svg+xml', windSvg())}
+				width={OG_IMAGE_WIDTH}
+				height={WIND_HEIGHT}
+				style={{ position: 'absolute', left: 0, top: 225 }}
+				alt=""
+			/>
+			{PRODUCTS.map(({ image, left, top, width }, index) => (
+				<img
+					key={image}
+					src={dataUrl('png', products[index])}
+					width={width}
+					style={{ position: 'absolute', left, top, borderRadius: 10 }}
+					alt=""
+				/>
+			))}
+			<img src={dataUrl('svg+xml', whiteLogo)} height={52} alt="" />
+			<div style={{ marginTop: 24, fontSize: 104, letterSpacing: '-0.03em', lineHeight: 1 }}>
+				Build more tech, faster.
 			</div>
 		</div>,
-		{ width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, fonts: [regular, semibold] }
+		{
+			width: OG_IMAGE_WIDTH,
+			height: OG_IMAGE_HEIGHT,
+			fonts: [{ name: 'Geist Serif', data: serif, weight: 400, style: 'normal' }]
+		}
 	);
 
 	return sharp(Buffer.from(svg)).png().toBuffer();

@@ -11,7 +11,7 @@ const SECTION_ATTRIBUTE = 'data-ph-capture-attribute-section';
 
 let initialized = false;
 
-// Islands can capture before the layout script runs, so every call initializes on demand.
+// Component scripts can capture before the layout script runs, so every call initializes on demand.
 function client(): typeof posthog | undefined {
 	if (!initialized) {
 		initialized = true;
@@ -32,7 +32,9 @@ function client(): typeof posthog | undefined {
 			defaults: '2026-08-30',
 			strict_script_versioning: true,
 			capture_exceptions: true,
-			capture_performance: { web_vitals: true, network_timing: true }
+			capture_performance: { web_vitals: true, network_timing: true },
+			// Reading the storm's canvases back for replay freezes the page.
+			session_recording: { captureCanvas: { recordCanvas: false } }
 		});
 		posthog.register({ site: 'spikonado_marketing' });
 		trackSectionViews();
