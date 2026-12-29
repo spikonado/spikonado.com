@@ -20,10 +20,11 @@ env:
 
 jobs:
   deploy:
-    # Fork PRs get no secrets, so they can't deploy a preview.
+    # Fork PRs get no secrets, so they can't deploy a preview. Only main deploys to production.
     if: >-
       github.event.action != 'closed' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository ||
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
