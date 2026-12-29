@@ -18,7 +18,7 @@ It provides all dependencies/tools you may need. Use it through `nix develop -c 
 ### Dependencies
 
 - `bunfig.toml` refuses npm versions younger than 7 days. When an install fails to resolve, pick the newest version past that age instead of disabling the check.
-- `tools/bun/update-release.mjs` pins Bun for the Nix shell and Vercel together. Don't edit `packageManager` by hand.
+- `tools/bun/update-release.mjs` pins Bun for the Nix shell and `packageManager` together. Don't edit `packageManager` by hand.
 - `tools/oxlint/anti-slop/` is a vendored Oxlint plugin. Update it with the `install-anti-slop` skill and record changes in its `UPSTREAM.md`.
 
 ## Priorities in order
