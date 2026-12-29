@@ -1,5 +1,5 @@
 import type { AstroIntegration } from 'astro';
-import { access, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { NodeHtmlMarkdown } from 'node-html-markdown';
 import { parse } from 'node-html-parser';
 import { markdownPath } from '../lib/seo.ts';
@@ -73,23 +73,6 @@ export function htmlToMarkdown(html: string, pageUrl: URL): string | undefined {
 	return `${frontmatter}\n\n${NodeHtmlMarkdown.translate(main.innerHTML)}\n`;
 }
 
-async function findHtmlFile(dir: URL, route: string): Promise<URL | undefined> {
-	const candidates = route ? [`${route}/index.html`, `${route}.html`] : ['index.html'];
-
-	for (const candidate of candidates) {
-		const file = new URL(candidate, dir);
-
-		if (
-			await access(file).then(
-				() => true,
-				() => false
-			)
-		) {
-			return file;
-		}
-	}
-}
-
 /** Writes a Markdown copy of every prerendered page next to its HTML, for AI agents. */
 export default function markdownPages(): AstroIntegration {
 	let site: URL;
@@ -107,14 +90,14 @@ export default function markdownPages(): AstroIntegration {
 			'astro:build:done': async ({ dir, pages }) => {
 				for (const { pathname } of pages) {
 					const route = pathname.replace(/^\/|\/$/g, '');
-					const htmlFile = await findHtmlFile(dir, route);
+					const htmlFile = new URL(route ? `${route}/index.html` : 'index.html', dir);
+					const html = await readFile(htmlFile, 'utf8').catch(() => undefined);
 
-					if (!htmlFile) {
+					if (html === undefined) {
 						continue;
 					}
 
-					const pageUrl = new URL(`/${route}`, site);
-					const markdown = htmlToMarkdown(await readFile(htmlFile, 'utf8'), pageUrl);
+					const markdown = htmlToMarkdown(html, new URL(`/${route}`, site));
 
 					if (markdown) {
 						await writeFile(new URL(`.${markdownPath(route)}`, dir), markdown);
