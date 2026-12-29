@@ -44,3 +44,28 @@ export function markdownPath(pathname: string): string {
 
 	return `/${route || 'index'}.md`;
 }
+
+/** Quality the `Accept` header gives the first of `ranges` it lists. Pass `ranges` most specific first. */
+function quality(accept: string, ranges: string[]): number {
+	const listed = accept.split(',').map((range) => {
+		const [name = '', ...parameters] = range.split(';').map((part) => part.trim().toLowerCase());
+		const q = parameters.find((parameter) => parameter.startsWith('q='));
+
+		return { name, q: q ? Number(q.slice(2)) || 0 : 1 };
+	});
+
+	for (const range of ranges) {
+		const match = listed.find(({ name }) => name === range);
+
+		if (match) return match.q;
+	}
+
+	return 0;
+}
+
+/** Agents that name Markdown and rank it at least as high as HTML get the page's Markdown copy. */
+export function prefersMarkdown(accept: string): boolean {
+	const markdown = quality(accept, ['text/markdown']);
+
+	return markdown > 0 && markdown >= quality(accept, ['text/html', 'text/*', '*/*']);
+}

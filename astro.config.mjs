@@ -2,6 +2,7 @@
 
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import cloudflare from '@astrojs/cloudflare';
 import posthog from '@posthog/rollup-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import markdownPages from './src/integrations/markdown-pages.ts';
@@ -24,8 +25,13 @@ const posthogSourceMaps =
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://spikonado.com',
+	// Server output makes the adapter bundle the Worker that serves Markdown copies. Pages still prerender.
+	output: 'server',
 	trailingSlash: 'never',
+	session: false,
 	integrations: [sitemap(), markdownPages()],
+	// Prerendering runs in Node because og.png and apple-touch-icon.png render with sharp.
+	adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
 
 	vite: {
 		plugins: [tailwindcss(), ...posthogSourceMaps]
