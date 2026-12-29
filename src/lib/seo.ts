@@ -1,6 +1,10 @@
 export const SITE_NAME = 'Spikonado';
 export const SITE_URL = 'https://spikonado.com';
 export const SPROCKET_SITE_URL = 'https://usesprocket.dev';
+
+/** Matches the SoftwareApplication `@id` on usesprocket.dev so search engines merge the two. */
+export const SPROCKET_SOFTWARE_ID = `${SPROCKET_SITE_URL}/#software`;
+
 export const TWITTER_HANDLE = '@spikonado';
 
 /** Stable social preview image generated at build time (`src/pages/og.png.ts`). */
@@ -32,4 +36,36 @@ export function titleWithBrand(pageTitle: string): string {
 	}
 
 	return `${pageTitle} | ${SITE_NAME}`;
+}
+
+/** Markdown copy of a page for AI agents, such as `/index.md` for `/` and `/privacy.md` for `/privacy`. */
+export function markdownPath(pathname: string): string {
+	const route = pathname.replace(/^\/|\/$/g, '');
+
+	return `/${route || 'index'}.md`;
+}
+
+/** Quality the `Accept` header gives the first of `ranges` it lists. Pass `ranges` most specific first. */
+function quality(accept: string, ranges: string[]): number {
+	const listed = accept.split(',').map((range) => {
+		const [name = '', ...parameters] = range.split(';').map((part) => part.trim().toLowerCase());
+		const q = parameters.find((parameter) => parameter.startsWith('q='));
+
+		return { name, q: q ? Number(q.slice(2)) || 0 : 1 };
+	});
+
+	for (const range of ranges) {
+		const match = listed.find(({ name }) => name === range);
+
+		if (match) return match.q;
+	}
+
+	return 0;
+}
+
+/** Agents that name Markdown and rank it at least as high as HTML get the page's Markdown copy. */
+export function prefersMarkdown(accept: string): boolean {
+	const markdown = quality(accept, ['text/markdown']);
+
+	return markdown > 0 && markdown >= quality(accept, ['text/html', 'text/*', '*/*']);
 }

@@ -3,6 +3,8 @@ import Footer from '@/components/footer.astro';
 import BaseLayout from '@/layouts/base-layout.astro';
 import { titleWithBrand } from '@/lib/seo';
 
+export const prerender = true;
+
 const sections = [
 	{
 		title: 'Information we collect',

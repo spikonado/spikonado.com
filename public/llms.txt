@@ -1,0 +1,22 @@
+# Spikonado
+
+> Spikonado makes tools that let anyone turn an idea into a working robot, circuit board or app, then change it and build it again.
+
+Spikonado builds Sprocket, an open source AI agent for hardware and software, and Vario, an open source ecosystem of modular robotics hardware.
+
+## Products
+
+- [Sprocket](https://usesprocket.dev/llms.txt): AI agent that designs circuit boards and 3D parts, writes firmware and software, and orders parts once you approve. Free and open source, for Windows, macOS and Linux.
+- [VarioBot](https://github.com/spikonado/variobot): Modular open source ROS 2 robot made of swappable layers, with Mecanum wheels and a lidar. In early development.
+- [Universal Robot Controller](https://github.com/spikonado/URC): Open source robot controller board that drives four motors with encoders, bus servos, a lidar and CAN FD hardware on up to 36 V. Works with ROS 2.
+
+## Pages
+
+- [Home](https://spikonado.com/index.md): Spikonado's products and projects people built with them
+- [Privacy policy](https://spikonado.com/privacy.md): How the Spikonado website handles visitor information
+
+## Contact
+
+- Support: support@spikonado.com
+- Privacy: privacy@spikonado.com
+- [GitHub](https://github.com/spikonado), [X](https://x.com/spikonado), [YouTube](https://youtube.com/spikonado)

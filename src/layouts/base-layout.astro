@@ -13,7 +13,8 @@ import {
 	SITE_NAME,
 	SITE_URL,
 	TWITTER_HANDLE,
-	absoluteUrl
+	absoluteUrl,
+	markdownPath
 } from '@/lib/seo';
 
 interface Props {
@@ -76,6 +77,9 @@ const jsonLdDocument = {
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="canonical" href={canonicalURL} />
 		<link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+		{!noindex && (
+			<link rel="alternate" type="text/markdown" href={markdownPath(Astro.url.pathname)} />
+		)}
 
 		<title>{title}</title>
 		<meta name="description" content={description} />

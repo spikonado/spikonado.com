@@ -1,0 +1,13 @@
+/
+  Link: </index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
+
+/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://spikonado.com/>; rel="canonical"
+
+/privacy.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://spikonado.com/privacy>; rel="canonical"
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
