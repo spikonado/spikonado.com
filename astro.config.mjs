@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import posthog from '@posthog/rollup-plugin';
 import tailwindcss from '@tailwindcss/vite';
+import markdownPages from './src/integrations/markdown-pages.ts';
 
 const { POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID, GITHUB_SHA } = process.env;
 
@@ -23,7 +24,8 @@ const posthogSourceMaps =
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://spikonado.com',
-	integrations: [sitemap()],
+	trailingSlash: 'never',
+	integrations: [sitemap(), markdownPages()],
 
 	vite: {
 		plugins: [tailwindcss(), ...posthogSourceMaps]

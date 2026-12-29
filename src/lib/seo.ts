@@ -1,6 +1,10 @@
 export const SITE_NAME = 'Spikonado';
 export const SITE_URL = 'https://spikonado.com';
 export const SPROCKET_SITE_URL = 'https://usesprocket.dev';
+
+/** Matches the SoftwareApplication `@id` on usesprocket.dev so search engines merge the two. */
+export const SPROCKET_SOFTWARE_ID = `${SPROCKET_SITE_URL}/#software`;
+
 export const TWITTER_HANDLE = '@spikonado';
 
 /** Stable social preview image generated at build time (`src/pages/og.png.ts`). */
@@ -32,4 +36,11 @@ export function titleWithBrand(pageTitle: string): string {
 	}
 
 	return `${pageTitle} | ${SITE_NAME}`;
+}
+
+/** Markdown copy of a page for AI agents, such as `/index.md` for `/` and `/privacy.md` for `/privacy`. */
+export function markdownPath(pathname: string): string {
+	const route = pathname.replace(/^\/|\/$/g, '');
+
+	return `/${route || 'index'}.md`;
 }

@@ -13,7 +13,7 @@ import {
 	SPROCKET_DOWNLOAD_URL,
 	VARIOBOT_GITHUB_URL
 } from '@/lib/links';
-import { SITE_URL, SPROCKET_DESCRIPTION, SPROCKET_SITE_URL } from '@/lib/seo';
+import { SITE_URL, SPROCKET_DESCRIPTION, SPROCKET_SITE_URL, SPROCKET_SOFTWARE_ID } from '@/lib/seo';
 
 const abilities = [
 	{
@@ -36,6 +36,7 @@ const abilities = [
 
 const softwareLd = {
 	'@type': 'SoftwareApplication',
+	'@id': SPROCKET_SOFTWARE_ID,
 	name: 'Sprocket',
 	applicationCategory: 'DeveloperApplication',
 	operatingSystem: 'Windows, macOS, Linux',

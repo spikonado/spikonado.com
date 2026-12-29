@@ -6,6 +6,7 @@ export default defineConfig({
 		name: 'spikonado-com',
 		compatibilityDate: '2026-12-29',
 		domains: ['spikonado.com'],
-		previewUrls: true
+		previewUrls: true,
+		assets: { htmlHandling: 'drop-trailing-slash' }
 	}
 });

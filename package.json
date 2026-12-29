@@ -18,6 +18,8 @@
 		"@fontsource/geist-serif": "^5.2.2",
 		"@tailwindcss/vite": "^4.2.1",
 		"astro": "7.5.2",
+		"node-html-markdown": "^2.0.0",
+		"node-html-parser": "^9.0.22",
 		"posthog-js": "^1.464.2",
 		"react": "^19.3.1",
 		"satori": "^0.66.1",
