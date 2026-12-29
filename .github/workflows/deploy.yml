@@ -1,0 +1,78 @@
+name: Deploy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CF_SEND_TELEMETRY: 'false'
+  PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+
+jobs:
+  deploy:
+    # Fork PRs get no secrets, so they can't deploy a preview. Only main deploys to production.
+    if: >-
+      github.event.action != 'closed' &&
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository ||
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ github.event_name == 'pull_request' && 'Preview' || 'Production' }}
+      url: ${{ steps.deploy.outputs.url }}
+    defaults:
+      run:
+        shell: devshell {0}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: ./.github/actions/setup-nix-shell
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run build
+        env:
+          PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+
+      - name: Deploy
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            preview=$(npx --no-install cf previews deploy ./dist --preview-name "$PREVIEW_NAME")
+            url=$(jq -er '.preview_urls[0]' <<<"$preview")
+          else
+            npx --no-install cf deploy ./dist
+            url=https://spikonado.com
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+  delete-preview:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: devshell {0}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: ./.github/actions/setup-nix-shell
+
+      - run: bun install --frozen-lockfile
+
+      - name: Delete preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --no-install cf previews delete "$PREVIEW_NAME" --worker spikonado-com --force

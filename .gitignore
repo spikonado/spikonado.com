@@ -23,8 +23,8 @@ bun-debug.log*
 
 # Output
 .astro/
+.cloudflare
 .output
-.vercel
 dist/
 
 # Vite

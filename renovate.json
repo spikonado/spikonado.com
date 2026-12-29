@@ -20,7 +20,7 @@
 			"prPriority": 100
 		},
 		{
-			"description": "tools/bun/update-release.mjs pins Bun for Nix and Vercel in one step",
+			"description": "tools/bun/update-release.mjs pins Bun for Nix and packageManager in one step",
 			"matchDepNames": ["bun"],
 			"matchDepTypes": ["packageManager"],
 			"enabled": false

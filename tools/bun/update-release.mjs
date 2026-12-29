@@ -1,6 +1,6 @@
 // Pins the newest Bun release at least as old as bunfig.toml's minimumReleaseAge (or the version
 // passed as the first argument) in releases.json for the Nix shell, and in package.json's
-// packageManager for Vercel, so local, CI, and deploys share one Bun.
+// packageManager for tools outside it, so every environment shares one Bun.
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
